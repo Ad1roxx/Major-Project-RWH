@@ -23,10 +23,20 @@ Slope: GDAL's slope algorithm is implemented here in numpy (Horn 3x3 kernel with
 separate x and y cell sizes, as gdaldem slope does). It is computed on the
 reprojected DEM before masking, so cells at the district edge have neighbours.
 
+Result (checked 7 Dec 2026 against paper_pack_v5/PAPER_NUMBERS.txt)
+  rainfall   reproduces the paper exactly (district mean 1,492.9 mm; baseline
+             High 6.44 %, same rank-1 site) and restores the CHIRPS per-year
+             section of tools/paper_figures.py. USE THIS.
+  slope, soil_texture, population   do NOT reproduce the paper: swapped in one
+             at a time they move the baseline High share to 6.55 %, 6.45 % and
+             6.22 % (the original clip and resampling settings were not
+             recorded). Keep the restored grid copies for these layers; the
+             rebuild is kept here only as a documented recipe.
+
 Usage (from the repo root)
-    python -P tools/prep_inputs.py
+    python -P tools/prep_inputs.py --only rainfall      # the recommended use
     python -P tools/prep_inputs.py --lulc path/to/MCD12Q1_LC_Type1.tif
-    python -P tools/prep_inputs.py --only slope soil
+    python -P tools/prep_inputs.py                      # all layers (see Result)
 """
 
 from __future__ import annotations
