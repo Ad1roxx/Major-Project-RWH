@@ -9,6 +9,22 @@ Earlier history, reconstructed before this file existed, is in
 
 ---
 
+## 2026-12-06 — Input rasters restored from tracked grid copies
+
+- **Lost:** the laptop SSD was wiped in Dec 2026, and with it the five git-ignored input
+  rasters `data/rainfall.tif`, `slope.tif`, `soil_texture.tif`, `lulc.tif` and
+  `population.tif`. The pipeline and app cannot run without them.
+- **Restored:** new `tools/restore_grid_layers.py` rebuilds them from the tracked 450 x 422
+  grid copies `outputs/figures/qgis/inputs/raw_*.tif`, and writes
+  `data/RESTORED_FROM_GRID.md`. `--verify` checks the baseline (High 6.44 %, 735.0 km²,
+  25 sites, rank 1 0.957 at 79.6825 E, 20.3645 N). The `.tif` files stay git-ignored.
+- **Caveat:** the restored layers are grid copies, not the native-resolution sources. About
+  one cell in 123,555 differs from the native-resolution run on the Medium/Low cut, and a
+  few histogram bins in `tools/paper_figures.py` differ by 1-2 cells. This is known and
+  accepted.
+
+---
+
 ## 2026-11-02 (later) — UI phase 3: polish (branch `ui-overhaul`)
 
 - **Site cards** have a title line with a criteria count, then coordinates. Details
