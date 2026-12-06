@@ -12,6 +12,12 @@ folium>=0.16.0
 # ─── Data ─────────────────────────────────────────────────────────────────────
 numpy>=1.24.0
 pandas>=2.0.0
+# parquet for MGNREGA works
+pyarrow
+# PNG overlays and thumbnails
+Pillow
+# MGNREGA pull
+requests
 
 # ─── Analysis ────────────────────────────────────────────────────────────────
 # Exact Euclidean distance transform, nearest-value gap fill, and the

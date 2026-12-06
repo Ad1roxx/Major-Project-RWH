@@ -1,0 +1,20 @@
+# Python 3.11.9, Windows 11
+# Top-level only; reconstructed after the Dec 2026 disk loss.
+# Versions read from the project venv on 18 Nov 2026 (transitive dependencies were not recorded).
+geopandas==1.1.4
+rasterio==1.4.4
+shapely==2.1.2
+pyproj==3.7.2
+fiona==1.10.1
+pyogrio==0.13.0
+streamlit==1.61.1
+folium==0.20.0
+branca==0.8.2
+Jinja2==3.1.6
+numpy==2.4.6
+pandas==3.0.5
+pyarrow==24.0.0
+scipy==1.17.1
+matplotlib==3.11.1
+Pillow==12.3.0
+requests==2.34.2
