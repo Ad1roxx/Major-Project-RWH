@@ -9,6 +9,25 @@ Earlier history, reconstructed before this file existed, is in
 
 ---
 
+## 2026-12-07 — tools/prep_inputs.py rebuilds the native-resolution inputs from source
+
+- **`tools/prep_inputs.py` (new):** rebuilds `data/rainfall.tif` (CHIRPS v3.0, 2014-2024, through
+  `build_rainfall.py`), `data/slope.tif` (HydroSHEDS 3-arcsecond conditioned DEM read in place from
+  its zip, reprojected to EPSG:32644, Horn slope in degrees implemented in numpy),
+  `data/soil_texture.tif` (SoilGrids250m `TEXMHT_M_sl1`, nearest, with the LEGEND tag) and
+  `data/population.tif` (WorldPop India 2020 density, bilinear). Each layer is clipped to
+  `data/boundary.geojson` (all-touched, one-cell buffer). `--lulc PATH` adds a MODIS land-cover layer
+  (EPSG:4326, nearest, uint8, nodata 255). The current `data/*.tif` are saved to `--backup-dir` first.
+- **Result:** only the rainfall rebuild is used. It reproduces the paper exactly (district mean
+  1,492.9 mm; baseline High 6.44 %, 735.0 km², rank 1 0.957 at 79.6825 E, 20.3645 N) and brings back
+  the CHIRPS annual files, so `build_rainfall.py` and the per-year section of
+  `tools/paper_figures.py` run again. With the rebuilt rainfall and the restored grid copies for the
+  other layers, `tools/paper_figures.py` differs from `paper_pack_v5/PAPER_NUMBERS.txt` in 35 lines,
+  all the known one-cell Medium/Low edge case and 1–2-cell histogram bins.
+- **Not used:** the rebuilt slope, soil and population layers. Swapped in one at a time they move the
+  baseline High share to 6.55 %, 6.45 % and 6.22 %, because the original clip and resampling settings
+  were not recorded. The restored grid copies stay in use for those layers.
+
 ## 2026-12-07 — Align README, TODO and AHP audit note with the final paper
 
 - **`README.md`:** updated the Current result table (High 6.44%, 735.0 km²; Medium 52.48%,
