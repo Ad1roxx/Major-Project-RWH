@@ -27,6 +27,9 @@ Earlier history, reconstructed before this file existed, is in
 - **Not used:** the rebuilt slope, soil and population layers. Swapped in one at a time they move the
   baseline High share to 6.55 %, 6.45 % and 6.22 %, because the original clip and resampling settings
   were not recorded. The restored grid copies stay in use for those layers.
+- **Land cover, also not used:** `--lulc` with the MCD12Q1.061 `LC_Type1` 2024 GeoTIFF from AppEEARS
+  gives High 735.1 km² instead of 735.0, and `tools/paper_figures.py` then differs from
+  `PAPER_NUMBERS.txt` in 88 lines instead of 35. The grid copy stays in use.
 
 ## 2026-12-07 — Align README, TODO and AHP audit note with the final paper
 

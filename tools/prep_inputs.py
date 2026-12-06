@@ -32,6 +32,10 @@ Result (checked 7 Dec 2026 against paper_pack_v5/PAPER_NUMBERS.txt)
              6.22 % (the original clip and resampling settings were not
              recorded). Keep the restored grid copies for these layers; the
              rebuild is kept here only as a documented recipe.
+  lulc       (--lulc with the MCD12Q1.061 LC_Type1 2024 AppEEARS GeoTIFF) is
+             close but not exact: High 735.1 km2 instead of 735.0, and
+             tools/paper_figures.py differs from the paper in 88 lines instead
+             of 35. Keep the grid copy.
 
 Usage (from the repo root)
     python -P tools/prep_inputs.py --only rainfall      # the recommended use
