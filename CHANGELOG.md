@@ -9,6 +9,18 @@ Earlier history, reconstructed before this file existed, is in
 
 ---
 
+## 2026-12-07 — tools/prep_inputs.py rebuilds the native-resolution inputs from source
+
+- **`tools/prep_inputs.py` (new):** rebuilds `data/rainfall.tif` (CHIRPS v3.0, 2014-2024, through
+  `build_rainfall.py`), `data/slope.tif` (HydroSHEDS 3-arcsecond conditioned DEM read in place from
+  its zip, reprojected to EPSG:32644, Horn slope in degrees implemented in numpy),
+  `data/soil_texture.tif` (SoilGrids250m `TEXMHT_M_sl1`, nearest, with the LEGEND tag) and
+  `data/population.tif` (WorldPop India 2020 density, bilinear). Each layer is clipped to
+  `data/boundary.geojson` (all-touched, one-cell buffer). `--lulc PATH` adds a MODIS land-cover layer
+  (EPSG:4326, nearest, uint8, nodata 255). The current `data/*.tif` are saved to `--backup-dir` first.
+- **Status:** the rebuilt rasters are an alternative to the restored grid copies, pending comparison.
+  They are not yet accepted; the grid copies remain the reference until the comparison is done.
+
 ## 2026-12-07 — Align README, TODO and AHP audit note with the final paper
 
 - **`README.md`:** updated the Current result table (High 6.44%, 735.0 km²; Medium 52.48%,
