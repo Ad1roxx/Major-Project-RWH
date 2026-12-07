@@ -5,6 +5,8 @@ random step uses its own generator seeded 42. Everything written to
 outputs/validation/ is produced here; nothing is typed in by hand.
 
     python -P tools/validate_mgnrega.py            (from the repo root, venv)
+    python -P tools/validate_mgnrega.py --no-audit (without reports/photo_audit/; writes
+                                    outputs/validation_rerun/, no figures)
 
 Inputs
   data/interim/mgnrega_all.parquet    82,289 accepted geotags (observer names
@@ -36,6 +38,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 OUT = os.path.join(ROOT, "outputs", "validation")
+OUT_RERUN = os.path.join(ROOT, "outputs", "validation_rerun")
 AUDIT = os.path.join(ROOT, "reports", "photo_audit")
 SEED = 42
 N_BG = 10_000
@@ -180,6 +183,14 @@ def main():
     from shapely.prepared import prep
     from gis_analysis import build_criteria_stack
 
+    global OUT
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split(chr(10))[0])
+    ap.add_argument("--no-audit", action="store_true", help="run without reports/photo_audit/: presence set read from the tracked outputs/validation/presences_final.gpkg, audit steps skipped, outputs to outputs/validation_rerun/, no figures")
+    no_audit = ap.parse_args().no_audit
+    if no_audit:
+        OUT = OUT_RERUN
+
     os.makedirs(OUT, exist_ok=True)
     N = []                                   # VALIDATION_NUMBERS.txt lines
     say = N.append
@@ -219,71 +230,88 @@ def main():
     lat_c = t.f + (np.arange(H) + 0.5) * t.e
     cell_w = np.repeat(np.cos(np.radians(lat_c))[:, None], W, axis=1)   # area weights
 
-    df = pd.read_parquet(os.path.join(ROOT, "data", "interim", "mgnrega_all.parquet"))
-    ledger = []
+    if no_audit:
+        # the tracked presence set already reflects the audit removals (rule 9)
+        trk = os.path.join(ROOT, "outputs", "validation")
+        ledger = [tuple(r) for r in pd.read_csv(os.path.join(trk, "filter_ledger.csv")).itertuples(index=False)]
+        gp = gpd.read_file(os.path.join(trk, "presences_final.gpkg"))
+        extra = pd.read_parquet(os.path.join(ROOT, "data", "interim", "mgnrega_all.parquet"),
+                                columns=["collection_sno", "creationtime_parsed", "accuracy_m"])
+        extra["collection_sno"] = extra.collection_sno.astype(str)
+        pres = pd.DataFrame(gp.drop(columns="geometry")).assign(lon=gp.geometry.x, lat=gp.geometry.y)
+        pres = pres.merge(extra, on="collection_sno", how="left", validate="one_to_one")
+        rc = [rasterio.transform.rowcol(t, x, y) for x, y in zip(pres.lon, pres.lat)]
+        pres = pres.assign(row=[r for r, c in rc], col=[c for r, c in rc])
+        if ledger[-1][2] != len(pres):
+            raise SystemExit("presences_final.gpkg and filter_ledger.csv disagree")
+    else:
+        df = pd.read_parquet(os.path.join(ROOT, "data", "interim", "mgnrega_all.parquet"))
+        ledger = []
 
-    def step(rule, frame):
-        prev = ledger[-1][2] if ledger else len(frame)
-        ledger.append((len(ledger) + 1, rule, len(frame), prev - len(frame)))
-        return frame
+        def step(rule, frame):
+            prev = ledger[-1][2] if ledger else len(frame)
+            ledger.append((len(ledger) + 1, rule, len(frame), prev - len(frame)))
+            return frame
 
-    df = step("raw records loaded (both stages, 15 blocks)", df)
-    df = step("missing or zero coordinates dropped",
-              df[df.lat.notna() & df.lon.notna() & (df.lat != 0) & (df.lon != 0)])
-    bnd = gpd.read_file(os.path.join(ROOT, "data", "boundary.geojson")).to_crs(4326)
-    poly = prep(bnd.union_all())
-    inside = np.array([poly.contains(Point(x, y)) for x, y in zip(df.lon, df.lat)])
-    df = step("outside the GADM district boundary (points already EPSG:4326, the "
-              "project CRS)", df[inside])
-    df = step("work status = completed: no status field; stages 0 and 3 are both "
-              "existing/completed assets, so nothing is removed", df)
+        df = step("raw records loaded (both stages, 15 blocks)", df)
+        df = step("missing or zero coordinates dropped",
+                  df[df.lat.notna() & df.lon.notna() & (df.lat != 0) & (df.lon != 0)])
+        bnd = gpd.read_file(os.path.join(ROOT, "data", "boundary.geojson")).to_crs(4326)
+        poly = prep(bnd.union_all())
+        inside = np.array([poly.contains(Point(x, y)) for x, y in zip(df.lon, df.lat)])
+        df = step("outside the GADM district boundary (points already EPSG:4326, the "
+                  "project CRS)", df[inside])
+        df = step("work status = completed: no status field; stages 0 and 3 are both "
+                  "existing/completed assets, so nothing is removed", df)
 
-    cats = df["category_seg"].fillna("(none)").value_counts()
-    with open(os.path.join(OUT, "asset_types_kept.txt"), "w", encoding="utf8") as fh:
-        fh.write("Category segment of the workcode (the only category field), every distinct\n"
-                 "value inside the district, with the decision for each. No asset-type field\n"
-                 "exists, so individual structure types (farm pond, check dam ...) cannot be\n"
-                 "selected; the photo audit measures what the kept segments contain.\n\n")
-        for c, n in cats.items():
-            fh.write(f"{'KEPT    ' if c in WATER else 'EXCLUDED'}  {c:<10} {n:>6,}\n")
-    df = step(f"water-harvesting category segments only: {', '.join(WATER)}",
-              df[df.category_seg.isin(WATER)])
+        cats = df["category_seg"].fillna("(none)").value_counts()
+        with open(os.path.join(OUT, "asset_types_kept.txt"), "w", encoding="utf8") as fh:
+            fh.write("Category segment of the workcode (the only category field), every distinct\n"
+                     "value inside the district, with the decision for each. No asset-type field\n"
+                     "exists, so individual structure types (farm pond, check dam ...) cannot be\n"
+                     "selected; the photo audit measures what the kept segments contain.\n\n")
+            for c, n in cats.items():
+                fh.write(f"{'KEPT    ' if c in WATER else 'EXCLUDED'}  {c:<10} {n:>6,}\n")
+        df = step(f"water-harvesting category segments only: {', '.join(WATER)}",
+                  df[df.category_seg.isin(WATER)])
 
-    df = df.assign(row=[rasterio.transform.rowcol(t, x, y)[0] for x, y in zip(df.lon, df.lat)],
-                   col=[rasterio.transform.rowcol(t, x, y)[1] for x, y in zip(df.lon, df.lat)])
-    df = step("exact duplicate coordinates dropped", df.drop_duplicates(subset=["lat", "lon"]))
-    df = df.sort_values(["creationtime_parsed", "workcode"], na_position="last")
-    taken = np.zeros((H, W), bool)
-    keep = []
-    for r, c in zip(df.row, df.col):
-        if 0 <= r < H and 0 <= c < W and taken[max(r - 1, 0):r + 2, max(c - 1, 0):c + 2].any():
-            keep.append(False)
-            continue
-        keep.append(True)
-        if 0 <= r < H and 0 <= c < W:
-            taken[r, c] = True
-    df = step("within one raster cell (same or adjacent cell) of a point already kept; "
-              "earliest geotag kept", df[np.array(keep)])
-    base = stack["normalized_rasters"]   # any criterion's NaN is the model's nodata
-    ok = np.array([0 <= r < H and 0 <= c < W and mask[r, c] for r, c in zip(df.row, df.col)])
-    df = step("on a nodata cell of the baseline surface", df[ok])
+        df = df.assign(row=[rasterio.transform.rowcol(t, x, y)[0] for x, y in zip(df.lon, df.lat)],
+                       col=[rasterio.transform.rowcol(t, x, y)[1] for x, y in zip(df.lon, df.lat)])
+        df = step("exact duplicate coordinates dropped", df.drop_duplicates(subset=["lat", "lon"]))
+        df = df.sort_values(["creationtime_parsed", "workcode"], na_position="last")
+        taken = np.zeros((H, W), bool)
+        keep = []
+        for r, c in zip(df.row, df.col):
+            if 0 <= r < H and 0 <= c < W and taken[max(r - 1, 0):r + 2, max(c - 1, 0):c + 2].any():
+                keep.append(False)
+                continue
+            keep.append(True)
+            if 0 <= r < H and 0 <= c < W:
+                taken[r, c] = True
+        df = step("within one raster cell (same or adjacent cell) of a point already kept; "
+                  "earliest geotag kept", df[np.array(keep)])
+        base = stack["normalized_rasters"]   # any criterion's NaN is the model's nodata
+        ok = np.array([0 <= r < H and 0 <= c < W and mask[r, c] for r, c in zip(df.row, df.col)])
+        df = step("on a nodata cell of the baseline surface", df[ok])
 
-    # audit verdicts
-    key = pd.read_csv(os.path.join(AUDIT, "blind", "key.csv"), dtype=str)
-    la = pd.read_csv(os.path.join(AUDIT, "returned", "labels_A.csv"), dtype=str)
-    lb = pd.read_csv(os.path.join(AUDIT, "returned", "labels_B.csv"), dtype=str)
-    lab = key.merge(la, on="random_id").merge(lb, on="random_id", suffixes=("_a", "_b"))
-    lab["pa"] = lab.label_a.str.strip().str.lower().isin(POSITIVE)
-    lab["pb"] = lab.label_b.str.strip().str.lower().isin(POSITIVE)
-    no_structure = set(lab.loc[~(lab.pa & lab.pb), "collection_sno"])
-    df = step("photo-audited and NOT a harvesting structure under the protocol's strict "
-              "rule (both labellers storage/recharge)",
-              df[~df.collection_sno.astype(str).isin(no_structure)])
-    pres = df.reset_index(drop=True)
-    pd.DataFrame(ledger, columns=["step", "rule", "n_remaining", "n_removed"]).to_csv(
-        os.path.join(OUT, "filter_ledger.csv"), index=False)
+        # audit verdicts
+        key = pd.read_csv(os.path.join(AUDIT, "blind", "key.csv"), dtype=str)
+        la = pd.read_csv(os.path.join(AUDIT, "returned", "labels_A.csv"), dtype=str)
+        lb = pd.read_csv(os.path.join(AUDIT, "returned", "labels_B.csv"), dtype=str)
+        lab = key.merge(la, on="random_id").merge(lb, on="random_id", suffixes=("_a", "_b"))
+        lab["pa"] = lab.label_a.str.strip().str.lower().isin(POSITIVE)
+        lab["pb"] = lab.label_b.str.strip().str.lower().isin(POSITIVE)
+        no_structure = set(lab.loc[~(lab.pa & lab.pb), "collection_sno"])
+        df = step("photo-audited and NOT a harvesting structure under the protocol's strict "
+                  "rule (both labellers storage/recharge)",
+                  df[~df.collection_sno.astype(str).isin(no_structure)])
+        pres = df.reset_index(drop=True)
+        pd.DataFrame(ledger, columns=["step", "rule", "n_remaining", "n_removed"]).to_csv(
+            os.path.join(OUT, "filter_ledger.csv"), index=False)
 
     say("## Step 1 — presence set (filter_ledger.csv)")
+    if no_audit:
+        say("presence set read from the tracked outputs/validation/presences_final.gpkg and filter_ledger.csv (audit files not available, lost Dec 2026)")
     for s_, rule, n, rem in ledger:
         say(f"{s_}. {rule}: {n:,} remaining ({rem:,} removed)")
     fy = pres.fy_from_path.dropna()
@@ -304,27 +332,32 @@ def main():
     say("")
 
     # ── Step 2: labelling agreement ─────────────────────────────────────────
-    a_l = lab.label_a.str.strip().str.lower()
-    b_l = lab.label_b.str.strip().str.lower()
-    kap6 = kappa(a_l, b_l)
-    kap2 = kappa(lab.pa, lab.pb)
-    say("## Step 2 — labelling agreement")
-    say(f"photos labelled: {len(lab)}, 30 per category segment over {lab.category_seg.nunique()} "
-        "segments; labellers: 2; double-labelled overlap: all of them")
-    say(f"raw agreement {np.mean(a_l == b_l) * 100:.1f}%; Cohen's kappa (6 labels) {kap6:.3f}; "
-        f"kappa (harvesting structure or not) {kap2:.3f}")
-    say("resolution: no joint session; the protocol's fixed strict rule (positive only if both "
-        "labellers said storage or recharge). Deviations logged in "
-        "docs/PHOTO_LABELLING_PROTOCOL.md (labeller A's sheet re-aligned by one row on the "
-        "coordinator's instruction; key opened before the final sheets)")
-    for seg in WATER:
-        s = lab[lab.category_seg == seg]
-        say(f"segment {seg}: harvesting structure in {s.pa.mul(s.pb).sum()} of {len(s)} photos "
-            f"(strict, {s.pa.mul(s.pb).mean() * 100:.1f}%), {(s.pa | s.pb).sum()} of {len(s)} "
-            f"(lenient, {(s.pa | s.pb).mean() * 100:.1f}%)")
-    say("so the presence set is MOSTLY NOT harvesting structures: every AUC below is diluted "
-        "toward 0.5 and is a lower bound on agreement with built structures")
-    say("")
+    if no_audit:
+        say("## Step 2 — labelling agreement")
+        say("skipped: audit files not available (lost Dec 2026)")
+        say("")
+    else:
+        a_l = lab.label_a.str.strip().str.lower()
+        b_l = lab.label_b.str.strip().str.lower()
+        kap6 = kappa(a_l, b_l)
+        kap2 = kappa(lab.pa, lab.pb)
+        say("## Step 2 — labelling agreement")
+        say(f"photos labelled: {len(lab)}, 30 per category segment over {lab.category_seg.nunique()} "
+            "segments; labellers: 2; double-labelled overlap: all of them")
+        say(f"raw agreement {np.mean(a_l == b_l) * 100:.1f}%; Cohen's kappa (6 labels) {kap6:.3f}; "
+            f"kappa (harvesting structure or not) {kap2:.3f}")
+        say("resolution: no joint session; the protocol's fixed strict rule (positive only if both "
+            "labellers said storage or recharge). Deviations logged in "
+            "docs/PHOTO_LABELLING_PROTOCOL.md (labeller A's sheet re-aligned by one row on the "
+            "coordinator's instruction; key opened before the final sheets)")
+        for seg in WATER:
+            s = lab[lab.category_seg == seg]
+            say(f"segment {seg}: harvesting structure in {s.pa.mul(s.pb).sum()} of {len(s)} photos "
+                f"(strict, {s.pa.mul(s.pb).mean() * 100:.1f}%), {(s.pa | s.pb).sum()} of {len(s)} "
+                f"(lenient, {(s.pa | s.pb).mean() * 100:.1f}%)")
+        say("so the presence set is MOSTLY NOT harvesting structures: every AUC below is diluted "
+            "toward 0.5 and is a lower bound on agreement with built structures")
+        say("")
 
     # ── Step 3: background ──────────────────────────────────────────────────
     blocked = np.zeros((H, W), bool)
@@ -481,23 +514,26 @@ def main():
         a, lo, hi, _ = auc_ci(ex(s, pr[crop_p], pc[crop_p]), ex(s, bg_r[crop_bg], bg_c[crop_bg]), idx_c)
         say(f"  {v}: {a:.3f} [{lo:.3f}, {hi:.3f}]")
     # photo-confirmed presence sets
-    conf = lab.assign(strict=lab.pa & lab.pb, lenient=lab.pa | lab.pb)
-    parq = pd.read_parquet(os.path.join(ROOT, "data", "interim", "mgnrega_all.parquet"),
-                           columns=["collection_sno", "lat", "lon"])
-    parq["collection_sno"] = parq.collection_sno.astype(str)
-    say("photo-confirmed structures as the presence set (small n, wide intervals):")
-    for rule in ("strict", "lenient"):
-        cs = conf[conf[rule]].merge(parq, on="collection_sno")
-        rc = [rasterio.transform.rowcol(t, x, y) for x, y in zip(cs.lon, cs.lat)]
-        rc = [(r, c) for r, c in rc if 0 <= r < H and 0 <= c < W and mask[r, c]]
-        if len(rc) < 3:
-            continue
-        rr, cc = np.array(rc).T
-        idx_s = boot_indices(len(rr), N_BG, _rng())
-        for v in VARIANTS[:1]:
-            s = surf[(v, baseline)]["score"]
-            a, lo, hi, _ = auc_ci(ex(s, rr, cc), ex(s, bg_r, bg_c), idx_s)
-            say(f"  {rule} (n = {len(rr)}), {v}: AUC {a:.3f} [{lo:.3f}, {hi:.3f}]")
+    if no_audit:
+        say("photo-confirmed structures as the presence set: skipped: audit files not available (lost Dec 2026)")
+    else:
+        conf = lab.assign(strict=lab.pa & lab.pb, lenient=lab.pa | lab.pb)
+        parq = pd.read_parquet(os.path.join(ROOT, "data", "interim", "mgnrega_all.parquet"),
+                               columns=["collection_sno", "lat", "lon"])
+        parq["collection_sno"] = parq.collection_sno.astype(str)
+        say("photo-confirmed structures as the presence set (small n, wide intervals):")
+        for rule in ("strict", "lenient"):
+            cs = conf[conf[rule]].merge(parq, on="collection_sno")
+            rc = [rasterio.transform.rowcol(t, x, y) for x, y in zip(cs.lon, cs.lat)]
+            rc = [(r, c) for r, c in rc if 0 <= r < H and 0 <= c < W and mask[r, c]]
+            if len(rc) < 3:
+                continue
+            rr, cc = np.array(rc).T
+            idx_s = boot_indices(len(rr), N_BG, _rng())
+            for v in VARIANTS[:1]:
+                s = surf[(v, baseline)]["score"]
+                a, lo, hi, _ = auc_ci(ex(s, rr, cc), ex(s, bg_r, bg_c), idx_s)
+                say(f"  {rule} (n = {len(rr)}), {v}: AUC {a:.3f} [{lo:.3f}, {hi:.3f}]")
     # CGWB's proposed artificial-recharge sites (NAQUIM 2021): an expert,
     # recharge-specific reference, independent of the model and of MGNREGA.
     cg_path = os.path.join(ROOT, "data", "raw", "cgwb", "cgwb_proposed_ar_sites.csv")
@@ -554,13 +590,17 @@ def main():
     say("- work-status and asset-type filters as specified: the data carry neither field "
         "(Step 1, rules 4-5)")
     say("- vector PDF figures: PNG only by project rule")
+    if no_audit:
+        say("- photo-audit steps: Step 1 rule 9 (read from the tracked presences_final.gpkg), "
+            "Step 2 and the photo-confirmed presence sets (audit files not available, lost Dec 2026)")
 
     open(os.path.join(OUT, "VALIDATION_NUMBERS.txt"), "w", encoding="utf8").write("\n".join(N) + "\n")
     json.dump({"results": {f"{v}|{sc}": r for (v, sc), r in results.items()},
                "gains": gains, "single": single, "baseline": baseline,
                "n_presence": len(pres), "n_background": N_BG},
               open(os.path.join(OUT, "validation_summary.json"), "w"), indent=1, default=float)
-    _figures(surf, baseline, pres, pr, pc, bg_r, bg_c, results, gains, ex)
+    if not no_audit:
+        _figures(surf, baseline, pres, pr, pc, bg_r, bg_c, results, gains, ex)
     print("\n".join(N))
 
 

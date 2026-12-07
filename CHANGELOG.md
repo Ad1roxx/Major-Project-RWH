@@ -9,6 +9,18 @@ Earlier history, reconstructed before this file existed, is in
 
 ---
 
+## 2026-12-07 — validate_mgnrega.py runs without the photo-audit files
+
+- **Lost:** `reports/photo_audit/` (blind key and the two returned label sheets) went with
+  the wiped SSD, so `tools/validate_mgnrega.py` could no longer run.
+- **Added:** a `--no-audit` flag. It reads the presence set (3,119 works, already
+  reflecting the audit removals) from the tracked `outputs/validation/presences_final.gpkg`
+  and `filter_ledger.csv`, skips the labelling-agreement step and the photo-confirmed
+  presence sets (the output says "skipped: audit files not available (lost Dec 2026)"),
+  writes to the git-ignored `outputs/validation_rerun/` and writes no figures. Seeds,
+  thresholds, filters, metrics and the CGWB comparison are unchanged; without the flag the
+  script behaves as before.
+
 ## 2026-12-07 — MGNREGA pull_log.json rebuilt from PROVENANCE.md
 
 - **Lost:** the git-ignored `data/raw/mgnrega/pull_log.json`, which

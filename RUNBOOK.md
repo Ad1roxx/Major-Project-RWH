@@ -64,6 +64,7 @@ venv\Scripts\python.exe exports.py
 | `python -P tools/make_figures.py [--only N]` | The 17 generated paper figures | PNG → `outputs/figures/` | ~1–2 min |
 | `python -P tools/build_figure_data.py` | Figure datasets and captions, then the figures | `FIGURE_DATA.md` + PNGs | ~2 min |
 | `python -P tools/validate_mgnrega.py` | Agreement of all 20 surfaces with MGNREGA water works, plus the CGWB comparison (seed 42) | `outputs/validation/` + `fig_val_roc/scores/gain.png` | ~1.5 min |
+| `python -P tools/validate_mgnrega.py --no-audit` | The same agreement test without the lost `reports/photo_audit/` files: presence set read from the tracked `outputs/validation/presences_final.gpkg` (3,119 works), labelling-agreement and photo-confirmed steps skipped, no figures. Needs `python exports.py` and `python -P tools/rebuild_pull_log.py` first | `outputs/validation_rerun/` (git-ignored) | ~1.5 min |
 | `python -P tools/prep_map_layers.py` | Inputs for the QGIS figures (outlines, grid window, scores, method maps, consensus) | `outputs/figures/qgis/inputs/` | ~1 min |
 | `"C:\Program Files\QGIS 3.44.8\bin\python-qgis-ltr.bat" -P tools/qgis_figures.py <fig01\|fig03\|fig04\|fig07\|fig20\|hydrology\|fig_val_map>` | QGIS-rendered map and diagram figures; **runs in QGIS's Python, not the venv** | PNG + editable `.qgz` | ~20 s each |
 | `python tools/pull_mgnrega.py` | Re-pulls the Bhuvan geotags (already saved; do not re-run without need) | `data/raw/mgnrega/` | ~2 min |
