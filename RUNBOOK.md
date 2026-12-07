@@ -208,4 +208,3 @@ Listed so nobody hunts for them:
 | Why the AHP matrix is defensible | `docs/AHP_MATRIX_AUDIT.md` |
 | How to validate against real structures | `docs/VALIDATION_PROTOCOL.md` |
 | Project overview and setup | `README.md` |
-| Conventions and current state (for AI sessions) | `CLAUDE.md` |

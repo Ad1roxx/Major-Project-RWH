@@ -21,12 +21,7 @@ No git history — `CHANGELOG.md` stands in for it.
 
 ---
 
-## Step 1 — always (~1,550 tokens)
-
-Read **`CLAUDE.md`**. Pipeline, key files, conventions, current state,
-commands. If you read one file, this is it.
-
-## Step 2 — pick your task
+## Pick your task
 
 ### Working on figures (the usual case) — +~2,750 tokens
 
@@ -123,7 +118,6 @@ Select-String -Path tools/make_figures.py -Pattern "def fig_13" -Context 0,60
 
 | Question | Answer lives in |
 |---|---|
-| What does the pipeline do? | `CLAUDE.md` |
 | How should figures look, and what's already settled? | `docs/FIGURE_REVIEW_PROTOCOL.md` |
 | Why was this changed? | `CHANGELOG.md` (grep) |
 | What is every number in the paper? | `python tools/paper_figures.py` |
