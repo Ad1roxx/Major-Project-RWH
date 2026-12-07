@@ -516,10 +516,7 @@ tasks above. None of these are blocked.
       still work; the warnings clutter every run. Left alone during two bug
       fixes to avoid touching map rendering — worth a dedicated pass with
       `tools/smoke_test.py` as the guard.
-- [x] **Fixed mm rainfall bands as a comparison** — done (paper Table 12).
-      (see D2 below). Doable now — the unit is confirmed. Would show whether a
-      transferable absolute-band scoring changes the result versus the current
-      within-district percentile rank, which speaks to the "region-specific models" gap.
+- [x] **Fixed mm rainfall bands as a comparison** (see D2 below) — done (paper Table 12).
 - [ ] **Consolidate the seven `docs/archive/AHP_*.md` files** into `docs/METHODOLOGY.md`
       (also listed under Housekeeping). Check for anything worth keeping first.
 - [ ] **Monthly SCS-CN runoff mode** in `derived_maps.py` (~30 lines) — only
@@ -530,9 +527,7 @@ tasks above. None of these are blocked.
 
 ## E. Housekeeping
 
-- [x] **`git init`** — done (git in use since 3 Oct 2026). `.gitignore` is
-      already in place and correct. Do this soon — commit history is what makes
-      the project credible on a CV.
+- [x] **`git init`** — done (git in use since 3 Oct 2026).
 - [x] ~~Delete the broken inner venv~~ — **rebuilt 4 Aug 2026.**
       `rwh_gis_assistant/venv` had missing compiled extensions across seven
       packages (rasterio, pillow, pandas, shapely, pyproj, fiona, and geopandas
