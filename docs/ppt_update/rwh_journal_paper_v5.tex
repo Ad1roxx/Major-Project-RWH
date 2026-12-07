@@ -1,0 +1,2236 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{times}
+\usepackage{rotating}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage[section]{placeins}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+
+\hypersetup{pdftitle={Reproducible GIS-MCDA for rainwater harvesting site selection, Chandrapur},
+            pdfauthor={}, pdfsubject={}, pdfkeywords={}, pdfcreator={}, pdfproducer={}}
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.08}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\graphicspath{{figures/}}
+
+% Framing (A) marker and author placeholders. Redefine \framingA as #1 to remove the colour.
+\definecolor{framing}{RGB}{0,110,110}
+% Sentences that depend on framing (A) are wrapped in \framingA{} so they can be found in the
+% source. It prints as ordinary text.
+\newcommand{\framingA}[1]{#1}
+\newcommand{\placeholder}[1]{\textcolor{red}{[#1]}}
+
+\title{\bfseries Reproducible GIS-Based Multi-Criteria Decision Analysis for
+Rainwater Harvesting Site Selection: Criterion Normalisation, Weight
+Sensitivity, Method Comparison and Agreement with Recorded Water Works in
+Chandrapur District, India}
+
+\author{%
+Aditya Dubey$^{a}$, Yesha Palan$^{a}$, Arya Chimurkar$^{a}$, Akshay Khandor$^{a}$,\\
+Sarika Dharangaonkar$^{a}$, Sonali Patil$^{a}$, Chirag Desai$^{a,*}$
+\\[0.5em]
+\small $^{a}$Department of Information Technology, K.~J.~Somaiya School of Engineering,\\
+\small Somaiya Vidyavihar University, Mumbai, Maharashtra, India\\[0.2em]
+\small $^{*}$Corresponding author: chirag.desai@somaiya.edu
+}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+%=======================================================================
+\begin{abstract}
+\noindent
+Rainwater harvesting structures capture monsoon runoff only where they are well
+sited, and GIS-based multi-criteria decision analysis (GIS-MCDA) is the usual
+screening tool. We report a reproducible GIS-MCDA for
+\framingA{surface rainwater-harvesting suitability} in Chandrapur district,
+Maharashtra (11{,}412.5~km$^2$). Six physically anchored criteria, weighted by the
+Analytic Hierarchy Process (consistency ratio 0.0235), class 6.44\% of the district
+(735.0~km$^2$) as highly suitable and yield 25 candidate sites, each with the values
+behind its rank. Four algorithm variants, crisp or fuzzy AHP with weighted linear
+combination or TOPSIS, share one criteria stack and move the highly suitable share by
+$-0.957$ and $-0.560$ percentage points. Decisions taken before any algorithm runs
+move it much further: rainfall scoring by 31.21 points, the choice of cutoff scheme by
+36.43, the weighting judgements by 16.23 and a corrected soil-legend error by $-12.07$.
+Against 3{,}119 MGNREGA water works, the baseline ranked recorded works above random
+district cells (AUC 0.661, 95\% CI 0.650--0.672), and High-class land held 1.9 times its
+area share of works. Because a blinded photo audit found only 17--50\% of works in the
+water categories to be harvesting structures, these figures are a lower bound on
+agreement with built structures, not a measure of accuracy. Agreement follows the same
+ordering, with weighting judgements moving AUC by 0.049, the aggregation rule by about
+0.03 and the weighting method by 0.002. Recharge sites proposed by the Central Ground
+Water Board fall mostly on Low land, so surface suitability and aquifer capacity have to
+be read together.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Rainwater harvesting; GIS-based multi-criteria decision
+analysis; Analytic Hierarchy Process; TOPSIS; Sensitivity analysis; MGNREGA;
+Chandrapur
+
+%=======================================================================
+\section*{Nomenclature}
+\vspace{-0.4em}
+{\small
+\noindent
+\begin{tabular}{L{2.6cm} L{12.5cm}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$n$, $m$ & Number of criteria ($n=6$) and of scored in-district cells ($m=123{,}555$) \\
+$a_{ij}$, $A$ & Saaty pairwise judgement of criterion $i$ against $j$; reciprocal matrix $A=[a_{ij}]_{n\times n}$ \\
+$w_i$, $\mathbf{w}$ & Normalised weight of criterion $i$ ($\sum_i w_i=1$); priority vector \\
+$\lambda_{\max}$, CI, RI, CR & Principal eigenvalue, consistency index, random index, consistency ratio CI/RI \\
+$r_i(x,y)$ & Normalised 0--1 score of criterion $i$ at cell $(x,y)$ \\
+$\mathcal{V}$ & Set of criteria carrying data at a cell \\
+$S(x,y)$, $V$ & Composite suitability score; $V$ denotes the baseline composite \\
+$\tilde{a}_{ij}$, $\tilde{r}_i$, $\tilde{w}_i$ & Triangular fuzzy judgement $(l_{ij},m_{ij},u_{ij})$, fuzzy row geometric mean, fuzzy weight \\
+$d^{+}$, $d^{-}$, $C$ & Euclidean distance to the positive and negative ideal; TOPSIS closeness coefficient \\
+$S_i$, $W_i$, $P_i$ & Map-removal index; level contribution (mean of $w_ir_i/V$); Pratt variance share $\beta_i\,\mathrm{corr}(r_i,V)$ with $\beta_i=w_i\sigma(r_i)/\sigma(V)$ \\
+$\rho$, $r$ & Spearman rank and Pearson correlation coefficients \\
+$B$ & Borda consensus score of a candidate site \\
+$D_d$ & Drainage density (km/km$^2$) \\
+CN; $P$, $Q$, $S$, $I_a$ & SCS Curve Number; design rainfall, runoff depth, potential retention, initial abstraction \\
+$E_{\mathrm{agg}}$, $E_{\mathrm{wt}}$, $E_{\mathrm{int}}$ & Factorial main effects of aggregation and weighting, and their interaction \\
+AUC, $\kappa$ & Area under the receiver operating characteristic curve; Cohen's kappa \\
+pp & Percentage points \\
+\bottomrule
+\end{tabular}}
+
+%=======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Runoff loss rather than rainfall shortage}
+\label{sec:problem}
+
+Chandrapur district, in the Vidarbha region of eastern Maharashtra, receives about
+1{,}493~mm of rain a year (Section~\ref{sec:rain}), nearly all of it between June and
+September. It loses most of it. The storms fall on soils that are 96\% Clay Loam or
+Clay and on land that is two-thirds cropland, and for a 100~mm storm the SCS Curve
+Number method gives a mean runoff coefficient of 0.637, with Curve Number~89 covering
+62.6\% of the district (Section~\ref{sec:hydro}). That water leaves through the Wardha
+and Wainganga systems within days of falling.
+
+\framingA{We therefore map surface rainwater-harvesting suitability: where monsoon
+runoff can be captured, given plentiful rain, gentle slopes, soils and land cover suited
+to harvesting structures, and demand nearby. Recharging the aquifer is one use of the
+harvested water, and it is valid only where the aquifer has room.} The groundwater record
+does not support describing the district as stressed. The Central Ground Water Board
+(CGWB) rated Chandrapur Safe at a 19.35\% stage of development in its 2017 estimation
+\cite{cgwb2021}, and the 2023 assessment keeps all fifteen blocks Safe, with district
+extraction at 29.3\% when computed from the fifteen block figures \cite{gsda2024}.
+Extraction is rising, but it remains far below the 70\% Safe threshold. CGWB judges
+artificial recharge feasible in only nine of the fifteen blocks, and
+Section~\ref{sec:cgwb} shows why that matters for any suitability map.
+
+Check dams, percolation tanks, farm ponds and recharge pits intercept runoff and hold
+it. How well they work depends mostly on where they are built. Siting is therefore the
+first engineering decision in a harvesting programme, and it is made over an area far
+too large to survey on foot.
+
+\subsection{Study area}
+\label{sec:study}
+
+Chandrapur occupies the south-eastern corner of Maharashtra between 78.796$^\circ$ and
+79.989$^\circ$E and 19.459$^\circ$ and 20.730$^\circ$N, with an official area of
+11{,}443~km$^2$ in fifteen talukas (Fig.~\ref{fig:study}). Our analysis covers
+11{,}412.5~km$^2$, or 99.7\% of the official figure, the shortfall coming from raster
+discretisation along the GADM boundary \cite{gadm}. Relief is low: slope averages
+1.47$^\circ$ over in-district cells, and steeper ground is confined to escarpments and the
+forested ranges of the north and east. The HydroRIVERS network \cite{lehner2013}
+contains 776 in-district features and 2{,}766~km of channel of Strahler orders 1 to 7,
+a drainage density of 0.242~km/km$^2$. That is an order of magnitude below the
+0.5--2.0~km/km$^2$ typical of networks extracted by flow accumulation, because
+HydroRIVERS keeps only larger channels.
+
+Cropland covers 65.56\% of the district and forest much of the rest, including the
+protected area around the Tadoba-Andhari Tiger Reserve. Soil texture resolves to four
+classes, of which Clay Loam is dominant at 77.82\%. Coal mining and thermal power
+generation draw on the same water as irrigated farming. Population density runs from
+2.8 to 8{,}507 persons/km$^2$ on the analysis grid, with a mean of 206. At a threshold
+of 400 persons/km$^2$, 6.6\% of the district counts as settlement. Rainfall on the grid
+ranges from 1{,}189 to 1{,}714~mm/yr.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig01.jpg}
+\caption{Study area. (a) India, official Survey of India outline \cite{datameet}.
+(b) Maharashtra and its districts \cite{gadm}. (c) A $16\times16$-cell window of the
+$450\times422$ analysis grid; one cell is about 0.30~km east--west by 0.31~km
+north--south. (d) Chandrapur with its 15 Census 2011 talukas and headquarters
+\cite{census2011} and six named rivers (HydroRIVERS; names \copyright~OpenStreetMap
+contributors). The 11{,}412.5~km$^2$ analysed is 99.7\% of the official 11{,}443~km$^2$.}
+\label{fig:study}
+\end{figure}
+
+\subsection{Weaknesses in current practice}
+\label{sec:weak}
+
+GIS-MCDA is the standard screening approach for harvesting sites across arid,
+semi-arid and sub-humid settings
+\cite{seif2024,alhasani2024,mustapha2026,haziq2022,resen2025,fetene2026,alene2022,adham2018}.
+Thematic layers are put on one grid, scored to a common scale, weighted and combined
+into a surface that is classified and searched for candidate locations. The method needs
+no training data. Many applications stop at the map, and three problems follow.
+
+Data-driven normalisation loses criterion information. Min--max rescaling maps
+each layer onto 0--1 using one district's observed extremes, so a single outlier
+compresses everything else. Over the in-district cells used here it left 95.8\% of
+slope cells above 0.90. Applied to categorical land
+cover it ranks classes by code number, placing water bodies at 1.00 and deciduous
+broadleaf forest at 0.00. Slope, settlement, land cover and soil together carry 0.478
+of the weight, and under min--max all of it was either inert or pointed the wrong way.
+
+Weights are asserted rather than tested. A consistency ratio establishes that
+the judgements do not contradict each other. Two analysts can each produce a consistent
+matrix and still disagree about which criterion matters most, and sensitivity analyses,
+where reported, usually stop at class areas without saying what happens to the sites a
+planner would visit.
+
+Method choice is rarely isolated. Most studies pair one weighting method with one
+aggregation rule, so they cannot say how much of the result belongs to the district and
+how much to the arithmetic. Comparative studies usually vary the weighting method alone,
+and the decisions made before any algorithm runs (how each criterion is scored, where
+the class breaks sit, whose judgements set the weights) go unmeasured.
+
+\subsection{Contributions}
+\label{sec:contrib}
+
+\begin{description}\setlength{\itemsep}{1pt}
+\item[C1. Physically anchored scoring.] Five criteria are scored with fixed ramps and
+class lookups anchored to physical thresholds. Rainfall is scored by district
+percentile, and we state that dependence instead of claiming transferability for every
+function.
+\item[C2. Quantified weight sensitivity.] One-way $\pm$20\% perturbation, map removal
+\cite{lodwick1990} and two decompositions of each criterion's contribution, the level
+contribution \cite{napolitano1996} and a Pratt variance share, run on one stack. They
+disagree, and the disagreement is informative.
+\item[C3. Method comparison on a shared stack.] Four variants read byte-identical scored
+inputs, so differences between them belong to the method. The aggregation rule replaces
+half of the top ten sites and the weighting method replaces none.
+\item[C4. Analyst decisions sized against algorithm choice.] On one surface we measure
+the rainfall scoring rule, the cutoff scheme, the weighting judgements and a corrected
+data error beside the algorithm effects. The analyst decisions move the highly suitable
+share 13 to 38 times further than the aggregation rule.
+\item[C5. Cross-method consensus.] Positional matching with Borda aggregation, and a
+per-cell agreement raster, measure stability under the method choices tested. This is
+stability and not physical validity.
+\item[C6. Site-level explanation.] Every ranked site carries its criterion scores,
+weighted contributions and raw measured values.
+\item[C7. Agreement with recorded water works.] We compare all 20 surfaces with 3{,}119
+MGNREGA water works under a pre-specified protocol, measure what the presence set
+contains with a blinded photo audit, and set the result against CGWB's proposed recharge
+sites.
+\end{description}
+
+\subsection{Research questions}
+
+\begin{description}\setlength{\itemsep}{1pt}
+\item[RQ1.] How does physically anchored, interpolated scoring change the suitability
+surface compared with data-dependent normalisation?
+\item[RQ2.] With criteria and scoring held constant, does the weighting method or the
+aggregation rule move the map and the shortlist more?
+\item[RQ3.] Do assigned weights correspond to the influence criteria actually exert?
+\item[RQ4.] How far do the surfaces agree with each other, and with where water works
+have been built?
+\end{description}
+
+Section~\ref{sec:lit} reviews the literature. Section~\ref{sec:data} covers the data and
+preprocessing and Section~\ref{sec:method} the methods, including the agreement test.
+Section~\ref{sec:results} reports and discusses the results, limitations and future
+scope, and Section~\ref{sec:concl} concludes. Fig.~\ref{fig:framework} summarises the
+workflow and marks where the analyst's decisions enter it.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig04.jpg}
+\caption{Framework, built from the model's own outputs. (a) Stage 1, computed once and
+cached: seven open datasets on one grid, scored to six criteria (scores in the magma
+palette). (b) Stage 2, run per method variant: judgement matrix, AHP or Fuzzy-AHP
+weights, aggregation and classification; the $2\times2$ panel runs TOPSIS and WLC by
+AHP and Fuzzy-AHP, and the outlined map is the baseline with its 25 sites. Scenarios are
+reported under AHP + WLC only (Fig.~\ref{fig:scen}). (c) What moves the High share,
+rounded from Fig.~\ref{fig:effects}: ranges, one swap and main effects. (d) Consensus is
+agreement between methods, not correctness; 15 of 35 proposed locations matched within
+2~km. (e) Rank~1 scores 0.9566 (printed 0.957), a shortfall of 0.043; its soil segment is
+Loam, 0.38\% of the district. Stars mark the analyst decisions.}
+\label{fig:framework}
+\end{figure}
+
+%=======================================================================
+\section{Literature Review}
+\label{sec:lit}
+
+\subsection{Reviewed studies}
+
+Table~\ref{tab:lit} lists the corpus: eight applied GIS-MCDA studies of harvesting site
+selection identified during project scoping, and the methodological sources used here.
+The reported share of ``suitable'' land varies widely across the applied studies. Part
+of that spread is physical. Part is methodological, traceable to how scores were
+normalised and where class boundaries were drawn, and Section~\ref{sec:analyst}
+measures how large that part can be on one surface.
+
+\begin{table}[!htbp]
+\centering
+\caption{Reviewed literature: applied GIS-MCDA studies for rainwater harvesting and the
+methodological sources used in this work.}
+\label{tab:lit}
+\small
+\begin{tabular}{L{1.0cm} L{3.6cm} L{3.9cm} L{5.6cm}}
+\toprule
+\textbf{Ref} & \textbf{Focus} & \textbf{Method} & \textbf{Relevance to this study} \\
+\midrule
+\multicolumn{4}{l}{\emph{Applied GIS-MCDA for rainwater harvesting}} \\
+\cite{seif2024} & MAR and RWH siting, NW Saudi Arabia & GIS-MCDA with ordered weighted averaging & Assigns structure types to suitability zones \\
+\cite{alhasani2024} & Adaptive RWH siting, Kirkuk, Iraq & AHP, WLC, climate projections & Asks whether static weights hold as hydrology shifts \\
+\cite{mustapha2026} & Moulouya Basin, Morocco & AHP and multi-influencing factor & Recent study of the same problem; lithology in place of soil \\
+\cite{haziq2022} & Kandahar Province, Afghanistan & AHP weighted overlay & Data-sparse setting; openness of inputs is a constraint \\
+\cite{resen2025} & Wadi Sarkhar, Iraq & GIS, remote sensing, AHP, sensitivity & Only reviewed study with a sensitivity analysis; uses settlement \\
+\cite{fetene2026} & Awi Zone, Ethiopia & Five biophysical criteria & Confirms the core criterion set \\
+\cite{alene2022} & Wag Himra, Ethiopia & AHP, SCS-CN runoff depth & Scores clay most suitable (storage logic) \\
+\cite{adham2018} & Western Desert, Iraq & Suitability model for dam-based RWH & Notes undocumented method differences \\
+\multicolumn{4}{l}{\emph{Weighting methods}} \\
+\cite{saaty1980,saaty1990} & Analytic Hierarchy Process & Pairwise comparison; CR & Weighting method adopted here \\
+\cite{buckley1985} & Fuzzy hierarchical analysis & Triangular fuzzy numbers, geometric mean & Fuzzy variant used here \\
+\cite{chang1996} & Extent analysis & Degree-of-possibility comparison & Cited for its zero-weight defect \\
+\cite{rezaei2015,zou2006} & Best-Worst Method; entropy & Reference comparison; dispersion weights & Alternatives with less elicitation \\
+\multicolumn{4}{l}{\emph{Aggregation methods}} \\
+\cite{hwang1981} & TOPSIS & Distance to ideals & Second aggregation rule compared \\
+\cite{malczewski2006} & GIS-MCDA review & WLC practice and assumptions & Compensation and its implications \\
+\cite{brans1986,opricovic2004} & PROMETHEE; VIKOR & Outranking; compromise programming & Unexplored aggregation families \\
+\multicolumn{4}{l}{\emph{Sensitivity and validation}} \\
+\cite{lodwick1990} & Map operations in GIS & Map-removal index & Second sensitivity analysis \\
+\cite{napolitano1996} & Aquifer vulnerability & Single-parameter contribution & Third sensitivity analysis \\
+\cite{hanley1982,delong1988,hirzel2006} & ROC AUC; correlated AUCs; Boyce index & Presence--background evaluation & Agreement test of Section~\ref{sec:valmethod} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Criterion selection}
+\label{sec:critsel}
+
+We coded all eight applied studies against our six criteria from their full text,
+counting a criterion only where it is an explicit input layer, weighted or used as a
+constraint (Table~\ref{tab:critfreq}). Slope and land cover appear in all eight, soil in
+seven, rainfall in seven (two of them only through modelled runoff depth), and a
+stream-network measure in all eight (drainage density in five). Proximity to settlement
+appears in only two, one of them as a constraint, so its inclusion here rests on demand
+grounds. The coding supports the selection of the six criteria. The weights come
+from expert pairwise judgement (Section~\ref{sec:ahp}), not from these counts. The corpus
+was not assembled under a systematic review protocol, so the counts describe this corpus
+and not the field.
+
+\begin{table}[!htbp]
+\centering
+\caption{Criteria used by the eight applied studies of Table~\ref{tab:lit}, coded from
+their full text. ``Explicit'' counts an input layer only; ``with partial'' adds indirect
+forms.}
+\label{tab:critfreq}
+\small
+\begin{tabular}{L{2.8cm} R{1.4cm} R{1.6cm} L{8.3cm}}
+\toprule
+\textbf{Criterion} & \textbf{Explicit} & \textbf{With partial} & \textbf{Notes} \\
+\midrule
+Slope & 8 of 8 & 8 of 8 & Universal \\
+Land use / land cover & 8 of 8 & 8 of 8 & Universal \\
+Soil & 6 of 8 & 7 of 8 & Partial: infiltration rate \cite{seif2024}; lithology in place of soil \cite{mustapha2026} \\
+Rainfall & 5 of 8 & 7 of 8 & Two only through SCS-CN runoff depth \cite{alene2022,adham2018}; none in \cite{haziq2022} \\
+Drainage & 5 of 8 & 8 of 8 & Five as density; three as stream order or line density \\
+Settlement proximity & 1 of 8 & 2 of 8 & Population places and roads \cite{resen2025}; road and town constraints \cite{alene2022} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two selection questions attract real disagreement. Distance to the nearest channel
+measures access, while drainage density measures where runoff concentrates. A point
+beside one small stream can sit in a sparse network, and a point inside a dense network
+can be hundreds of metres from any line while receiving water from several directions.
+Capture depends on convergence, so we use density. Population is the second question.
+As a benefit criterion it pushes sites onto built-up land, where infiltration is poor and
+land expensive. As a cost criterion it pushes them into empty terrain far from any user.
+We use a moderate-optimal form that peaks at an intermediate distance, and state the band.
+
+\subsection{Normalisation, weighting and aggregation}
+\label{sec:litmethods}
+
+Normalisation usually gets one sentence, though it decides whether a criterion
+discriminates at all. Min--max rescaling needs no domain input and is sensitive to
+outliers. Fixed reclassification scores value bands drawn from published thresholds, so
+scores no longer depend on the data range, at the cost of justifying each break and
+flattening variation within a band. Interpolating linearly between the same anchors keeps
+the independence and restores a gradient. Adham et al.\ \cite{adham2018} name inconsistent
+normalisation as an obstacle to comparison, and the families are seldom compared on the
+same data.
+
+Saaty's AHP \cite{saaty1980,saaty1990} dominates weighting in this domain because each
+weight traces to explicit judgements. Its weakness is that consistency is not
+correctness. Buckley's fuzzy geometric mean \cite{buckley1985} represents imprecise
+judgement and, unlike Chang's extent analysis \cite{chang1996}, cannot assign a zero
+weight. The Best-Worst Method \cite{rezaei2015} needs 9 comparisons for six criteria
+against AHP's 15, and entropy weighting \cite{zou2006} removes the expert entirely. In a
+district as flat as Chandrapur it would demote slope almost to nothing. Nothing in our
+architecture is specific to AHP, and any normalised weight vector can be substituted.
+
+Weighted linear combination (WLC) is fully compensatory \cite{malczewski2006}, so abundant
+rainfall can offset steep, rocky ground. TOPSIS \cite{hwang1981} scores closeness to a
+positive ideal by Euclidean distance and penalises a single weak criterion more sharply.
+Taking its ideals from the observed data would reintroduce the range dependence that fixed
+scoring removes. PROMETHEE \cite{brans1986} and VIKOR \cite{opricovic2004} appear
+occasionally, and studies that vary weighting and aggregation over one identical stack
+are uncommon.
+
+\subsection{Sensitivity and validation practice}
+
+One-at-a-time perturbation scales one weight and re-scores. Map removal
+\cite{lodwick1990} drops a criterion and measures the change in the composite.
+Single-parameter analysis \cite{napolitano1996} compares a criterion's weight with the
+share of the composite it supplies. They answer different questions and can disagree,
+which is the case for running all three. Validation is weaker still. The usual design is
+presence-only: sample the surface at existing structures and at random background cells
+and compute the area under the ROC curve \cite{hanley1982}. Existing structures encode the
+siting logic of whoever built them, and a presence-only design cannot tell an unsuitable
+cell from a suitable one where nothing has yet been built. Many studies report no
+validation at all.
+
+\subsection{Research gaps addressed}
+\label{sec:gaps}
+
+(1)~Normalisation is treated as preprocessing, and its effect on the surface is rarely
+measured. (2)~Robustness is asserted through consistency ratios and class areas rather
+than measured on the sites a planner would use. (3)~Method comparisons vary one axis and
+leave the scoring, cutoff and judgement decisions unmeasured. (4)~Agreement evidence is
+under-used: studies without a structure inventory report nothing, and studies with one
+seldom check what the inventory contains. (5)~Ranked coordinates are reported without the
+criterion values that explain them.
+
+%=======================================================================
+\section{Data and Preprocessing}
+\label{sec:data}
+
+\subsection{Input datasets}
+
+Seven open datasets support the analysis (Table~\ref{tab:data}). Open data is a
+deliberate constraint, so that the workflow can be re-run for any Indian district
+without licensed inputs. The population raster feeds a derived settlement-distance
+criterion, which is why seven sources give six criteria.
+
+\begin{table}[!htbp]
+\centering
+\caption{Input datasets, with resolutions as measured from the files used.}
+\label{tab:data}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{2.3cm} L{5.1cm} L{2.6cm} L{1.9cm} L{2.6cm}}
+\toprule
+\textbf{Layer} & \textbf{Source and version} & \textbf{Resolution} & \textbf{CRS} & \textbf{Role} \\
+\midrule
+Boundary & GADM 4.1, India level 2 \cite{gadm} & Vector, 1 polygon & EPSG:4326 & Mask; defines grid \\
+Drainage & HydroRIVERS v1.0, Asia \cite{lehner2013} & Vector, 776 features & EPSG:4326 & Drainage density \\
+Rainfall & CHIRPS v3.0 annual, 2014--2024 \cite{funk2015} & 0.05$^\circ$ ($\approx$5.3~km) & EPSG:4326 & Rainfall \\
+Slope & HydroSHEDS 3$''$ conditioned DEM, GDAL slope (Horn) \cite{lehner2008} & $88.0\times91.4$~m & EPSG:32644 & Slope \\
+Soil texture & SoilGrids250m TEXMHT\_M\_sl1, 2017 release \cite{hengl2017} & $220.2\times228.5$~m & EPSG:32644 & Soil \\
+Land cover & MODIS MCD12Q1 v6.1, 2024 product, IGBP \cite{friedl2022} & $\approx$463~m & EPSG:4326 & Land cover \\
+Population & WorldPop India 2020 density \cite{tatem2017} & $880.9\times912.3$~m & EPSG:32644 & Settlement proximity \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The processing chain}
+\label{sec:chain}
+
+Fig.~\ref{fig:framework}(a) and Fig.~\ref{fig:A_prep} (Annexure~A) show the sequence.
+Every layer is resampled onto one grid of 450 rows $\times$ 422 columns built from the
+boundary's bounding box. One cell is about 0.30~km east--west by 0.31~km north--south
+($\approx$0.092~km$^2$), and 123{,}555 cells fall inside the district. Because the grid
+is geographic, cell width shrinks with latitude, so every area statistic uses the true
+cell area of its row. The computed district area matches the official figure to 99.7\%,
+which checks both the mask and the latitude correction.
+
+Continuous layers are resampled bilinearly and categorical layers by nearest neighbour.
+Averaging class codes invents classes: a bilinear blend of IGBP~12 (cropland) and 14
+(cropland mosaic) gives 13, urban land, which the lookup scores 0.10 instead of 0.90--1.00.
+The boundary is rasterised with all touched cells and every criterion is clipped to it
+before scoring. Before masking, candidate sites could and did fall outside Chandrapur.
+Source layers stop at slightly different places along the rim, leaving small gaps that we
+fill from the nearest valid cell with an exact Euclidean distance transform. The fill
+touches soil (2.2\% of in-district cells), population (2.0\%), slope (1.1\%) and land
+cover (0.1\%), and the coverage gate of Section~\ref{sec:agg} bounds the rest.
+
+\subsection{Construction of the rainfall surface}
+\label{sec:rain}
+
+The rainfall criterion is the cell-wise mean of eleven CHIRPS v3.0 annual totals,
+2014--2024, built in code with its provenance written into the output file. Each global
+raster is read through a window of the district bounding box plus 0.20$^\circ$, and any
+value at or below $-100$ is treated as NoData. That guard matters. CHIRPS stores $-9999$
+as a fill value without declaring it in the GeoTIFF header, and on one affected file the
+unguarded mean is $-6{,}947$~mm against a true 889.6~mm. The read margin also means
+rainfall needs no rim filling.
+
+The district mean is 1{,}492.9~mm/yr, 19.9\% above the long-term normal of about
+1{,}245~mm usually cited for the district. The two figures measure different things.
+Three of the eleven years (2014, 2015, 2017) fall between 1{,}210.6 and 1{,}285.3~mm,
+consistent with the older normal, and the other eight run from 1{,}446.0 to
+1{,}956.8~mm, with an interannual standard deviation of 208.1~mm. The recent decade is
+wetter than the baseline, and the criterion is meant to describe water available now, so
+the recent mean is the right input.
+
+\subsection{Derived layers}
+\label{sec:derived}
+
+For drainage density, river lines are densified into segments of about 100~m, each
+segment's true length is binned into its cell, and the length grid is convolved with a
+circular kernel of 2.5~km radius and divided by the true window area,
+\begin{equation}
+D_d(x,y) = \frac{\sum_{k\in\Omega(x,y)} \ell_k}{A_\Omega}, \qquad
+\Omega = \{\text{cells within 2.5 km}\},
+\label{eq:dd}
+\end{equation}
+where $\ell_k$ is the channel length binned into cell $k$ and $A_\Omega\approx20$~km$^2$.
+Binned length matches input geometry to 0.08\% (2{,}765.6 against 2{,}767.7~km).
+
+For settlement distance, cells at or above 400 persons/km$^2$ form the settlement mask,
+and distance to it comes from an anisotropic Euclidean distance transform at the true
+cell dimensions, so it is in kilometres. QGIS and GDAL proximity tools reproduce it.
+
+\subsection{Upstream preprocessing and the soil legend}
+\label{sec:soillegend}
+
+Slope, soil, land cover, population and the rivers were clipped in desktop GIS before
+entering the pipeline, and slope was derived there with GDAL's Horn method. This stage is
+manual and cannot be reproduced from the analysis code. It also caused the most
+consequential error in the project. The desktop re-export of the soil raster stripped the
+LEGEND tag that maps class codes to USDA texture names, and an earlier version assigned
+names by assumption. Three of the four classes present were wrong: code~4, 77.82\% of the
+district, had been read as Silt Loam and scored 1.00 when it is Clay Loam, and codes 1
+and~7 had been read as Sand and Silty Clay Loam when they are Clay and Loam. We recovered
+the original TEXMHT\_M\_sl1 download \cite{hengl2017}, read the legend from its metadata
+and corrected the lookup on 2 October 2026. Every result here uses the corrected legend,
+and Section~\ref{sec:analyst} sizes the correction against the other decisions.
+
+%=======================================================================
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Architecture}
+\label{sec:arch}
+
+The analysis has a weight-independent stage and a weight-dependent stage
+(Fig.~\ref{fig:framework}). Stage one reads the inputs, builds the grid and mask,
+reprojects and fills every layer, derives drainage density and settlement distance, and
+scores all six criteria to 0--1. The resulting stack is cached. Stage two takes the stack
+and a weight vector, aggregates, applies the coverage gate, classifies, and extracts,
+ranks and explains candidate sites. Every scenario, sensitivity run, algorithm variant
+and consensus member therefore reads the same arrays in memory, so any difference between
+their outputs comes from the weights or the aggregation rule. All thresholds, breaks and
+lookups sit in one module that every component imports.
+
+\subsection{Criterion scoring}
+\label{sec:scoring}
+
+Six criteria are scored to 0--1 (Table~\ref{tab:scoring}, with scoring curves in
+Fig.~\ref{fig:A_scoring}). Slope, drainage and settlement use fixed ramps, soil and land
+cover use class lookups, and rainfall uses a district-relative percentile. All forms
+preserve nulls: a cell without data in a criterion gets no score for it.
+
+\begin{table}[!htbp]
+\centering
+\caption{Criterion scoring model. Ramps interpolate linearly between anchors; lookups
+default to 0.30 for unlisted codes. Soil classes follow the USDA legend of
+TEXMHT\_M\_sl1 \cite{hengl2017}.}
+\label{tab:scoring}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{2.3cm} L{2.4cm} L{7.0cm} L{3.0cm}}
+\toprule
+\textbf{Criterion} & \textbf{Form} & \textbf{Anchors or lookup} & \textbf{In-district scores} \\
+\midrule
+Slope & Ramp (cost) & 0$^\circ$:1.00, 1$^\circ$:0.95, 3$^\circ$:0.85, 5$^\circ$:0.68, 10$^\circ$:0.42, 15$^\circ$:0.20, 25$^\circ$:0.08, 90$^\circ$:0.05 & 0.066--1.000, mean 0.924 \\
+Drainage density & Ramp (benefit) & 0.00:0.10, 0.10:0.25, 0.20:0.50, 0.30:0.72, 0.40:0.88, 0.90:1.00 (km/km$^2$) & 0.100--0.988, mean 0.517 \\
+Soil texture & Lookup & Loam 1.00, Sandy Clay Loam 0.80, Clay Loam 0.60, Clay 0.25 (all 12 USDA classes tabulated) & 4 values, mean 0.543 \\
+Land cover & Lookup & Cropland 1.00, mosaic 0.90, grassland 0.85, shrubland 0.55--0.70, savanna 0.60--0.70, forest 0.30--0.35, wetland 0.20, urban 0.10, water 0.00 & 10 values, mean 0.855 \\
+Rainfall & Percentile rank & $r=0.20+0.80\times$ rank within district (Eq.~\ref{eq:rain}) & 0.200--1.000, mean 0.600 \\
+Settlement proximity & Moderate-optimal & 0~km:0.05, 1~km:0.97, 3~km:1.00, 5~km:0.97, 15~km:0.10 & 0.050--1.000, mean 0.643 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dead-level ground suits ponding, moderate slopes restrict the choice to check dams, and
+steep ground is impractical to impound. The soil ordering follows two sources that we
+keep apart: the texture-based hydrologic soil groups of USDA TR-55 \cite{tr55}, which
+place Loam in group~B, Sandy Clay Loam in C and Clay Loam and Clay in D, and FAO basic
+infiltration rates \cite{brouwer1988}, which rank Loam (10--20~mm/h) above Clay Loam
+(5--10) and Clay (1--5). Neither source prescribes score values.
+\framingA{The ordering favours infiltration at the structure, which reduces
+standing-water losses, and it is not tuned to maximise aquifer recharge. Storage structures
+such as farm ponds would prefer clay, as Alene et al.\ score it \cite{alene2022}, and a
+storage-oriented variant is left to future work.} Cropland scores highest on land cover
+for its demand and runoff, and forest low because much of it lies in or beside protected
+areas. Settlement uses a gentle peak because a flat top over 1--5~km gave every cell in a
+4~km band the same score and produced tied sites.
+
+Rainfall is scored by percentile rank within the district,
+\begin{equation}
+r_{\mathrm{rain}} = f + (1-f)\,\frac{\mathrm{rank}(v)}{m-1}, \qquad f = 0.20,
+\label{eq:rain}
+\end{equation}
+with ranks over in-district cells and the floor $f$ keeping the driest cell above zero.
+The whole district is wet in absolute terms, so relative rainfall is what separates
+sites. The cost is that the criterion's mean is fixed near 0.6 and the same cell would
+score differently in a wetter district. Section~\ref{sec:rainnorm} compares this with
+fixed bands. Fixed thresholds make a 4$^\circ$ slope score the same wherever the model
+runs. They do not by themselves make the model transferable, which also depends on the
+soil scheme, drainage extraction, land-cover product and regional hydrology.
+
+\subsubsection{Weighting by AHP}
+\label{sec:ahp}
+
+The weights come from expert pairwise judgement on the Saaty 1--9 scale. Rainfall is the
+water source and dominates. Slope governs whether water can be retained, soil controls
+infiltration and drainage locates where runoff concentrates, while land cover and settlement
+are feasibility and demand modifiers. With criteria ordered slope, rainfall, drainage, soil,
+land cover and settlement,
+\begin{equation}
+A = \begin{bmatrix}
+1 & 1/3 & 3 & 2 & 4 & 5 \\
+3 & 1 & 5 & 3 & 6 & 7 \\
+1/3 & 1/5 & 1 & 1/2 & 2 & 3 \\
+1/2 & 1/3 & 2 & 1 & 3 & 4 \\
+1/4 & 1/6 & 1/2 & 1/3 & 1 & 2 \\
+1/5 & 1/7 & 1/3 & 1/4 & 1/2 & 1
+\end{bmatrix}.
+\label{eq:matrix}
+\end{equation}
+Weights are the normalised geometric means of the rows,
+\begin{equation}
+w_i = \frac{\left(\prod_{j=1}^{n} a_{ij}\right)^{1/n}}
+{\sum_{k=1}^{n}\left(\prod_{j=1}^{n} a_{kj}\right)^{1/n}}, \qquad \sum_{i=1}^{n} w_i = 1,
+\label{eq:gm}
+\end{equation}
+and consistency is tested through
+\begin{equation}
+\lambda_{\max} = \frac{1}{n}\sum_{i=1}^{n}\frac{(A\mathbf{w})_i}{w_i}, \qquad
+\mathrm{CI} = \frac{\lambda_{\max}-n}{n-1}, \qquad
+\mathrm{CR} = \frac{\mathrm{CI}}{\mathrm{RI}},
+\label{eq:cr}
+\end{equation}
+with $\mathrm{RI}=1.24$ for $n=6$ and acceptance at $\mathrm{CR}<0.10$. The matrix was
+specified once and passed on first evaluation, so there is no revision history. In its
+place we audited it. Each of the 15 judgements was moved one Saaty step in both
+directions (30 perturbations). The worst consistency ratio was 0.0336, and no
+perturbation changed the weight ordering. Of 4{,}000 random matrices, 1{,}013 satisfy
+both $\mathrm{CR}<0.10$ and the same ordering, and every weight in Table~\ref{tab:weights} falls between the 40th and 63rd
+percentiles of the 1{,}013 accepted matrices. Scoring 200 of them through the pipeline
+gives a mean High share of 6.51\% (SD 1.56, range 3.24--10.85) and keeps 7.7 of the top ten
+on average (minimum 4). The matrix is unremarkable among defensible matrices, which is the strongest
+statement available without an elicitation record.
+
+\subsubsection{Fuzzy-AHP}
+
+The fuzzy variant follows Buckley \cite{buckley1985}. Each judgement becomes a
+triangular number $\tilde{a}_{ij}=(l_{ij},m_{ij},u_{ij})$ through an additive spread of
+one Saaty step, clipped at the scale ends, and
+\begin{equation}
+\tilde{r}_i = \Big(\prod_{j=1}^{n}\tilde{a}_{ij}\Big)^{1/n}, \qquad
+\tilde{w}_i = \tilde{r}_i \otimes \Big(\sum_{k=1}^{n}\tilde{r}_k\Big)^{-1}, \qquad
+w_i = \frac{l_i+m_i+u_i}{3},
+\label{eq:fuzzy}
+\end{equation}
+with centroid defuzzification and renormalisation. The spread matters. Our first
+implementation used a uniform multiplicative spread, $a\mapsto(a/s,\,a,\,a\cdot s)$, which
+scales every row's fuzzy mean by the same constant. The constant cancels in
+normalisation and returned the crisp weights to three decimals, a vacuous comparison
+that is easy to mistake for confirmation.
+
+\subsection{Aggregation}
+\label{sec:agg}
+
+The baseline is a weighted sum with per-cell renormalisation,
+\begin{equation}
+S(x,y) = \frac{\sum_{i\in\mathcal{V}} w_i\, r_i(x,y)}{\sum_{i\in\mathcal{V}} w_i},
+\label{eq:wlc}
+\end{equation}
+where $\mathcal{V}$ is the set of criteria with data at $(x,y)$. A cell is scored only if
+those criteria carry at least 80\% of the total weight,
+\begin{equation}
+\sum_{i\in\mathcal{V}} w_i \;\ge\; 0.80\sum_{i=1}^{n} w_i .
+\label{eq:gate}
+\end{equation}
+Without this gate an early version placed thirteen of its top twenty-five sites on cells
+scored from rainfall and land cover alone. On the current inputs the gate does not bind:
+after gap filling every in-district cell carries all six criteria. TOPSIS \cite{hwang1981}
+computes
+\begin{equation}
+d^{+} = \sqrt{\sum_i w_i^2 (1-r_i)^2}, \qquad
+d^{-} = \sqrt{\sum_i w_i^2 r_i^2}, \qquad
+C = \frac{d^{-}}{d^{+}+d^{-}},
+\label{eq:topsis}
+\end{equation}
+with theoretical ideals ($r_i=1$ and $r_i=0$) rather than the extremes of the data, so
+scores do not depend on the district's range. Weights are renormalised per cell and the
+same gate applies, and crossing two weighting methods with two aggregation rules gives the
+four variants of Section~\ref{sec:compare}.
+
+\subsection{Classification and candidate extraction}
+\label{sec:class}
+
+The surface is classed Low at $S\le0.65$, Medium for $0.65<S\le0.85$ and High above 0.85.
+A tercile split is implemented and not used, because it reports a third of any district as
+highly suitable whatever the scores. An earlier tercile run returned 32.9 / 34.0 / 33.1.
+Under fixed thresholds the share moves when the data or weights move. All shares are
+area-weighted. The breakpoints are still an analyst decision, and
+Section~\ref{sec:analyst} measures them.
+
+Candidates are extracted in two steps. The first takes the best High cell in each tile of
+a $5\times5$ grid over the bounding box, and the second fills the remaining slots from the
+highest-scoring remaining High cells. Every pair is at least 5~km apart in both steps, and
+the selected sites are then ranked by score, with a tie-break term at a coefficient of
+$10^{-3}$. Only 12 of the 25 tiles hold High land, so at least 13 of the 25 sites come from
+the second step. The 5~km rule diversifies the shortlist. It is not a catchment radius.
+Each site carries its rank, coordinates and score, each criterion's normalised score and
+weighted contribution $w_ir_i$, and the raw values behind them.
+
+\subsection{Scenarios and consensus}
+\label{sec:scenmethod}
+
+Five scenarios apply different pairwise judgements to the same stack: baseline
+(rainfall-led), maximise recharge, community-focused, low-earthwork siting and fertile
+farmland. Non-baseline matrices are built from an importance ranking by snapping each
+implied ratio to the nearest Saaty value. Low-earthwork and fertile-farmland are proxies,
+since the study holds no cost or soil-chemistry data. Scenarios are compared under
+AHP + WLC only.
+
+Consensus is computed across the four variants and across the five scenarios. Sites are
+matched by position within 2.0~km, well inside the 5~km separation, and a site at rank $r$
+of $N$ in variant $v$ scores
+\begin{equation}
+B = \sum_{v} \begin{cases} N - r_v + 1 & \text{if variant } v \text{ selected the site,}\\
+0 & \text{otherwise.}\end{cases}
+\label{eq:borda}
+\end{equation}
+The zero matters: a method silent about a location offers no evidence for it. The
+agreement raster counts how many variants class each cell High, reported as never,
+minority, half or more, and unanimous.
+
+\subsection{Derived hydrological surfaces}
+\label{sec:hydro}
+
+Curve Numbers come from IGBP land cover crossed with hydrologic soil group (AMC~II, good
+condition) after TR-55 \cite{tr55}, using groups reassigned from the corrected soil legend.
+Runoff follows
+\begin{equation}
+S = \frac{25400}{\mathrm{CN}} - 254, \qquad I_a = 0.2\,S, \qquad
+Q = \frac{(P-I_a)^2}{P+0.8\,S} \ \ \text{for } P > I_a,
+\label{eq:scs}
+\end{equation}
+with $Q=0$ otherwise, for a design storm $P=100$~mm. The method is an event model:
+supplied with the annual total every class collapses to a runoff coefficient of
+0.94--0.98, while at 100~mm the class means spread from 0.45 to 0.78. Runoff depth $Q$ and
+coefficient $C$ are fixed functions of CN for this storm. The surfaces are kept out of the
+weighted model, because CN depends on land cover and soil and runoff also on rainfall, all
+three already weighted.
+
+\subsection{Agreement with recorded water works}
+\label{sec:valmethod}
+
+MGNREGA works for Chandrapur were pulled on 4 October 2026 from the
+``Accepted Geotags'' report of NRSC's Bhuvan Bhugram portal \cite{bhuvan} for all 15
+blocks: Phase~I (works before November 2017, geotagged retrospectively) and Phase~II
+(geotagged at completion), 82{,}289 records. The records carry only the work-code
+category segment, with no asset-type or work-status field. We kept the two water
+segments, WC and WH, and thinned to one work per $3\times3$-cell neighbourhood, keeping the
+earliest geotag. The full filter ledger is Table~\ref{tab:B_ledger} (Annexure~B). The
+presence set holds 3{,}119 works (Phase~I 2{,}335 and Phase~II 784, or WC 1{,}976 and WH 1{,}143),
+every block is represented, and the median reported GPS accuracy is 4~m. Observer names
+were removed from all processed data.
+
+To measure what the presence set contains, two labellers coded 240 blinded geotag photographs, 30 per category
+segment over eight segments, into six labels. Agreement is Cohen's $\kappa$
+\cite{cohen1960}. Under the strict rule a photo counts as a harvesting structure only if
+both labellers called it storage or recharge.
+
+For the background, we drew 10{,}000 background cells uniformly over the whole
+district, Low land included, excluding presence cells and their neighbours (seed~42).
+For all 20 surfaces (4 variants $\times$ 5 scenarios) we report ROC AUC \cite{hanley1982}
+with a 95\% percentile interval from 2{,}000 bootstrap resamples \cite{efron1993},
+resampling presences and background separately; paired bootstrap differences and
+DeLong's test \cite{delong1988} between variants; precision-recall AUC against a
+prevalence of 0.238; the continuous Boyce index \cite{hirzel2006}; and a gain table of
+each class's share of works against its share of area.
+
+As robustness checks, we repeat the test with one work per
+1~km$\times$1~km cell, with the settlement criterion removed and the other weights
+renormalised, for each criterion alone, within cropland only, with photo-confirmed works
+as presences, and with the baseline cells randomly permuted as a negative control. We also
+score CGWB's 418 proposed recharge structures \cite{cgwb2021} against the same background,
+and locate the six blocks where CGWB judges recharge infeasible using Census 2011 taluka
+outlines \cite{census2011}, which share names and extents with the blocks
+approximately. This is not an accuracy assessment. It measures agreement with where
+MGNREGA water works were built.
+
+%=======================================================================
+\section{Results and Discussion}
+\label{sec:results}
+
+All results come from running the pipeline on the data of Section~\ref{sec:data} with
+the corrected soil legend.
+
+\subsection{Criterion weights and the suitability surface}
+\label{sec:surface}
+
+Equations~\ref{eq:gm} and~\ref{eq:cr} applied to Eq.~\ref{eq:matrix} give
+$\lambda_{\max}=6.1460$, $\mathrm{CI}=0.0292$ and $\mathrm{CR}=0.0235$. The weights
+(Table~\ref{tab:weights}) depend only on the judgements, so the soil correction left them
+unchanged. The fuzzy weights differ by at most 0.012 and keep the same order.
+Fig.~\ref{fig:criteria} shows the six scored surfaces.
+
+\begin{table}[!htbp]
+\centering
+\begin{minipage}[t]{0.47\textwidth}\centering
+\caption{AHP and Fuzzy-AHP weights.}
+\label{tab:weights}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Criterion} & \textbf{AHP} & \textbf{Fuzzy} & \textbf{Diff.} \\
+\midrule
+Rainfall & 0.4285 & 0.417 & $-0.012$ \\
+Slope & 0.2254 & 0.224 & $-0.001$ \\
+Soil texture & 0.1535 & 0.159 & $+0.006$ \\
+Drainage density & 0.0932 & 0.097 & $+0.004$ \\
+Land cover & 0.0597 & 0.062 & $+0.002$ \\
+Settlement & 0.0397 & 0.041 & $+0.001$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}\centering
+\caption{Baseline zones over the 11{,}412.5~km$^2$ analysed (area-weighted).}
+\label{tab:zones}
+\small
+\begin{tabular}{llrr}
+\toprule
+\textbf{Class} & \textbf{Threshold} & \textbf{Share} & \textbf{km$^2$} \\
+\midrule
+High & $>0.85$ & 6.44\% & 735.0 \\
+Medium & $0.65<S\le0.85$ & 52.48\% & 5{,}988.7 \\
+Low & $\le0.65$ & 41.08\% & 4{,}688.7 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{fig06.jpg}
+\caption{The six scored criterion surfaces on one grid and one 0--1 colour scale. Panel
+titles give each surface's mean and standard deviation over the 123{,}555 in-district
+cells. Slope (mean 0.924, SD 0.117) is near-uniform because the district is flat; the
+scale bar and north arrow in (a) apply to all panels.}
+\label{fig:criteria}
+\end{figure}
+
+The baseline surface (Fig.~\ref{fig:map}) has scores from 0.2103 to 0.9566, a mean of
+0.6733, a median of 0.6840 and a standard deviation of 0.1242, with 107{,}729 distinct
+values and one cell at the maximum. An earlier version used step reclassification, which
+we can now only reconstruct (Fig.~\ref{fig:A_step}). On the corrected legend, steps
+class 13.61\% of the district High against 6.44\% under ramps, and produce 46{,}224
+distinct values against 107{,}729. On the superseded legend the reconstruction reproduces
+the 973 cells tied at exactly 1.000 recorded when steps were live. That plateau needed both
+the flat-topped classes and the misread soil class, and it is a historical reconstruction,
+not a current result. Min--max scoring of slope gave an interquartile range of 0.0125
+against 0.0350 under the ramp (Fig.~\ref{fig:A_norm}). Because classification uses fixed
+thresholds, 6.44\% is a property of Chandrapur under this scoring model. It can be set
+beside published shares only together with their classification rule and normalisation
+family.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{fig07.jpg}
+\caption{Baseline suitability (AHP + WLC): High 6.44\% (735.0~km$^2$), Medium 52.48\%,
+Low 41.08\%, with Low $\le0.65<$ Medium $\le0.85<$ High. The 25 numbered sites run from
+0.957 to 0.854; rank~1 is at 79.6825$^\circ$E, 20.3645$^\circ$N, and the inset shows its
+5~km separation circle. Seven sites (4, 6, 9, 11, 13, 16, 17) lie in the north-central
+belt. Each scale bar applies to its own panel; UTM 44N.}
+\label{fig:map}
+\end{figure}
+
+\subsection{Candidate sites}
+\label{sec:sites}
+
+The 25 sites score from 0.957 to 0.854. Rank~1 is the same location under all four
+variants (Table~\ref{tab:B_top5}, Annexure~B). Below rank~2 the aggregation rule decides
+the split: both TOPSIS variants replace two Loam sites with two Sandy Clay Loam sites,
+while crisp and fuzzy weighting agree with each other on either side of that line.
+
+On the superseded legend every site sat on one soil class scored 1.00. With the legend
+corrected the shortlist spans Clay Loam (10 sites), Loam (9) and Sandy Clay Loam (6), and
+the standard deviation of soil scores across sites rose from zero to 0.174
+(Table~\ref{tab:classes}). Concentration remains elsewhere. Cropland covers 65.56\% of the
+district and scores 1.00, and 24 of the 25 sites score exactly 1.000 on land cover. Four of
+the top five sit on Loam, the only class scored 1.00, which covers 0.38\% of the district
+(Fig.~\ref{fig:A_parallel}). The model is now selecting a scarce, favourable soil instead
+of the commonest one, and the head of the shortlist depends on a class near the
+resolution of its input, a dependence tested in Section~\ref{sec:loam}.
+
+\begin{table}[!htbp]
+\centering
+\caption{In-district area by land cover and soil class, with the score each receives.
+Land-cover classes below 0.3\% are omitted.}
+\label{tab:classes}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr@{\hspace{1.4em}}lrrr}
+\toprule
+\textbf{Land cover} & \textbf{km$^2$} & \textbf{Share} & \textbf{Score} & \textbf{Soil} & \textbf{km$^2$} & \textbf{Share} & \textbf{Score} \\
+\midrule
+Cropland & 7{,}482.3 & 65.56\% & 1.00 & Clay Loam & 8{,}881.7 & 77.82\% & 0.60 \\
+Savanna & 1{,}477.6 & 12.95\% & 0.70 & Clay & 2{,}124.0 & 18.61\% & 0.25 \\
+Deciduous broadleaf forest & 1{,}202.3 & 10.53\% & 0.30 & Sandy Clay Loam & 363.7 & 3.19\% & 0.80 \\
+Grassland & 886.5 & 7.77\% & 0.85 & Loam & 42.9 & 0.38\% & 1.00 \\
+Mixed forest & 118.4 & 1.04\% & 0.35 & & & & \\
+Urban and built-up & 116.6 & 1.02\% & 0.10 & & & & \\
+Cropland / vegetation mosaic & 51.9 & 0.45\% & 0.90 & & & & \\
+Permanent wetland & 40.1 & 0.35\% & 0.20 & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison of the four method combinations}
+\label{sec:compare}
+
+The four variants form a $2\times2$ factorial design over the two method choices, all
+reading the cached stack (Table~\ref{tab:compare}, Fig.~\ref{fig:methods}). Read by row,
+every quantitative measure splits by aggregation rule. The top-10 row reads 10, 5, 10, 5.
+The weighting method separates nothing.
+
+\begin{table}[!htbp]
+\centering
+\caption{The four method combinations on a byte-identical criteria stack. Deltas are
+against AHP + WLC; top-10 shared counts the baseline's ten best sites also selected;
+class agreement is the share of area given the same class.}
+\label{tab:compare}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{L{3.0cm} L{2.9cm} L{2.9cm} L{2.9cm} L{2.9cm}}
+\toprule
+ & \textbf{AHP + WLC} & \textbf{AHP + TOPSIS} & \textbf{Fuzzy + WLC} & \textbf{Fuzzy + TOPSIS} \\
+\midrule
+Judgement treated as & Exact & Exact & Uncertain & Uncertain \\
+Criteria trade off & Freely & Partially & Freely & Partially \\
+Strong rain, poor slope & Ranks well & Penalised & Ranks well & Penalised \\
+High suitability & 6.44\% & 5.65\% & 6.04\% & 4.92\% \\
+$\Delta$ from baseline & -- & $-0.80$ pp & $-0.40$ pp & $-1.52$ pp \\
+High area (km$^2$) & 735.0 & 644.3 & 689.6 & 562.0 \\
+Mean composite & 0.673 & 0.640 & 0.673 & 0.640 \\
+Top-10 sites shared & 10/10 & 5/10 & 10/10 & 5/10 \\
+Spearman $\rho$ vs baseline & 1.000 & 0.964 & 0.9998 & 0.967 \\
+Class agreement & 100.0\% & 87.17\% & 99.0\% & 87.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{fig10.jpg}
+\caption{The four variants on one extent, colour scale and pair of breakpoints (0.65,
+0.85); WLC on the top row, TOPSIS below. Panel footers give class shares rounded
+independently. The aggregation rule moves the Low share by $+9.03$~pp against
+$-0.96$~pp on High; Section~\ref{sec:analyst} shows the Low shift is largely a cutoff
+effect.}
+\label{fig:methods}
+\end{figure}
+
+For a response $y$ measured on all four variants, with
+$\Delta^{w}_{\mathrm{agg}} = y_{\mathrm{TOPSIS},w}-y_{\mathrm{WLC},w}$ the simple
+aggregation effect under weighting method $w$,
+\begin{equation}
+E_{\mathrm{agg}} = \bar{y}_{\mathrm{TOPSIS}} - \bar{y}_{\mathrm{WLC}}, \qquad
+E_{\mathrm{wt}} = \bar{y}_{\mathrm{fuzzy}} - \bar{y}_{\mathrm{crisp}}, \qquad
+E_{\mathrm{int}} = \tfrac{1}{2}\big(\Delta^{\mathrm{fuzzy}}_{\mathrm{agg}} - \Delta^{\mathrm{crisp}}_{\mathrm{agg}}\big).
+\label{eq:factorial}
+\end{equation}
+On the highly suitable share the aggregation main effect is $-0.957$~pp (about
+109~km$^2$) and the weighting effect $-0.560$, a ratio of 1.7. The simple aggregation
+effects are $-0.795$~pp under AHP and $-1.119$ under Fuzzy-AHP, so the interaction is
+$-0.162$~pp (Fig.~\ref{fig:factorial}). The weighting effect grows once compensation is
+restricted, from $-0.40$~pp under WLC to $-0.72$ under TOPSIS: when one weak criterion can
+sink a site, small shifts in the weights carry further.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.5\textwidth]{fig11.jpg}
+\caption{Factorial interaction: High share against aggregation rule, AHP solid and
+Fuzzy-AHP dashed. The interaction is half the difference of the simple effects,
+$-0.162$~pp (Eq.~\ref{eq:factorial}); differencing the plotted slopes gives twice this.}
+\label{fig:factorial}
+\end{figure}
+
+On area, then, aggregation hardly dominates weighting. Its effect is on which sites are
+recommended, and the geometry explains why. A weighted sum is linear, so a weight change
+of at most 0.012 barely reorders cells: the two weighting methods correlate at
+$\rho=0.9998$, agree on 99.0\% of the map and share the top ten. TOPSIS squares each
+shortfall $(1-r_i)$ and so penalises one poor criterion disproportionately. On identical
+inputs its closeness coefficient has a lower mean than the WLC score (0.640 against
+0.673) and a wider spread (SD 0.1475 against 0.1242), and the difference sits in the lower
+half, with first quartiles of 0.5175 and 0.5866 and nearly equal third quartiles of 0.7714
+and 0.7678 (Fig.~\ref{fig:A_ecdf}). Table~\ref{tab:transition} shows where cells move.
+
+\begin{table}[!htbp]
+\centering
+\begin{minipage}[t]{0.5\textwidth}\centering
+\caption{Class transition, AHP + WLC to AHP + TOPSIS: cell counts, km$^2$ beneath.}
+\label{tab:transition}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{From $\backslash$ To} & \textbf{Low} & \textbf{Medium} & \textbf{High} & \textbf{Total} \\
+\midrule
+High & 0 & 1{,}586 & 6{,}380 & 7{,}966 \\
+\quad km$^2$ & 0.0 & 146.4 & 588.7 & 735.0 \\
+Medium & 12{,}412 & 51{,}871 & 603 & 64{,}886 \\
+\quad km$^2$ & 1{,}146.4 & 4{,}786.7 & 55.6 & 5{,}988.7 \\
+Low & 49{,}444 & 1{,}259 & 0 & 50{,}703 \\
+\quad km$^2$ & 4{,}572.5 & 116.2 & 0.0 & 4{,}688.7 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}\centering
+\caption{Correlation between the four surfaces over 123{,}555 cells: Spearman $\rho$
+above the diagonal, Pearson $r$ below. A = AHP + WLC, B = AHP + TOPSIS, C = Fuzzy + WLC,
+D = Fuzzy + TOPSIS.}
+\label{tab:surfcorr}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} \\
+\midrule
+A & -- & 0.9643 & 0.9998 & 0.9672 \\
+B & 0.9621 & -- & 0.9588 & 0.9999 \\
+C & 0.9998 & 0.9568 & -- & 0.9620 \\
+D & 0.9654 & 0.9999 & 0.9604 & -- \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+No cell crosses two classes. The movement is mostly downward, 13{,}998 cells against
+1{,}862, and the dominant flow is Medium to Low (1{,}146.4~km$^2$), not the loss from High.
+TOPSIS mainly demotes adequate land. The 107{,}695 unchanged cells are 87.17\% of the
+district by area, and the disagreement is interior: about one cell in five changes class
+in the baseline High and Medium classes against one in forty in Low, and the rate falls
+towards the boundary, which rules out an edge artefact (Fig.~\ref{fig:A_diff}). Spearman's
+coefficient between two surfaces,
+\begin{equation}
+\rho = 1 - \frac{6\sum_{k=1}^{m} d_k^2}{m\,(m^2-1)},
+\label{eq:spearman}
+\end{equation}
+with $d_k$ the rank difference at cell $k$, gives the block structure of
+Table~\ref{tab:surfcorr}: pairs sharing an aggregation rule correlate at
+$\rho\ge0.9998$ and every cross pair sits at 0.959--0.967. All correlations are high, and
+a study reporting correlation alone would conclude that the method barely matters. Surface
+robustness (rank correlation, class agreement, area) and decision robustness (top-$N$
+overlap) answer different questions. TOPSIS correlates with the baseline at 0.964 and
+agrees on 87\% of the map, yet replaces half the shortlist, because candidate scores are
+tightly clustered near the top. Both kinds should be reported. The Euclidean metric also
+treats criteria as independent axes, so correlated criteria count more than once.
+Section~\ref{sec:dependence} finds that dependence weak.
+
+\subsection{Analyst decisions against algorithm choice}
+\label{sec:analyst}
+
+The algorithm comparison holds the scoring, breakpoints, judgements and data fixed. Each
+of those is also a decision, and we measured them on the same surface
+(Fig.~\ref{fig:effects}). Replacing percentile rainfall scoring with fixed bands moves
+the High share by $+31.21$~pp. The four cutoff schemes span 36.43~pp: the fixed pair gives
+6.44\%, natural breaks 33.55\%, terciles 33.33\% by construction and equal intervals
+42.87\%. The five scenarios, which change only the judgements, span 16.23~pp, and the
+soil-legend correction moved the share by $-12.07$~pp. Against these the aggregation rule
+moves it by $-0.957$~pp and the weighting method by $-0.560$, so the analyst decisions are
+13 to 38 times larger than the aggregation effect. The Low class gives the same ordering:
+rainfall scoring $-39.51$~pp, cutoffs 36.00, scenarios 24.83 and soil $+14.38$, against
+$+9.03$ for aggregation and $-0.103$ for weighting. The cutoff and scenario bars are ranges
+over several alternatives and would grow with more of them, while the algorithm effects
+are not ranges at all. No method tested moves the High share by more than about 1.5~pp.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{fig12.jpg}
+\caption{Effects on the High (left) and Low (right) shares on one 0--42~pp axis. The upper
+group holds decisions made before any algorithm runs; the lower three bars are factorial
+main effects. The rainfall bar is one swap under AHP + WLC to the fixed bands of
+Table~\ref{tab:rainfall}; the cutoff bar is the range over four schemes (36.43~pp); the
+scenario bar is the range over five scenarios (16.23~pp on High, 24.83~pp on Low); the
+hatched soil bar is a data-error correction shown for scale. Shares are area-weighted and
+differenced unrounded.}
+\label{fig:effects}
+\end{figure}
+
+The one algorithm effect that looks large, $+9.03$~pp on Low, is largely a cutoff effect.
+The WLC score and the TOPSIS coefficient are distributed differently, so one pair of
+breakpoints is not neutral between them. Recutting TOPSIS at the quantiles that reproduce
+the WLC class sizes (0.5998 and 0.8452) removes the Low shift by construction, and takes a
+0.050 move of the lower cutoff against 0.005 of the upper, a ratio of 10.6. A real ranking
+difference remains beneath it. Of the area that changes class under the fixed cutoffs,
+50.3\% also changes when class sizes are matched (6.457, 6.376 and 3.445~pp for both,
+fixed-only and matched-only; Fig.~\ref{fig:A_partition}), so about half the disagreement is
+re-ranking and half is induced by the cutoffs, under the two schemes tested. The same
+mechanism confines disagreement between the four methods to baseline scores of
+0.817--0.889. Above 0.889 every cell is High under all four, below 0.817 none is, and 22 of
+the 25 sites are unanimous, the exceptions being ranks 23 to 25 (Fig.~\ref{fig:A_stability}).
+
+\subsection{Criterion dependence}
+\label{sec:dependence}
+
+Table~\ref{tab:critcorr} gives the Pearson correlation between the six scored surfaces
+(Fig.~\ref{fig:A_corr} adds Spearman). We report Pearson because soil has only four
+distinct scores and land cover ten, so rank statistics mostly break ties, and because a
+weighted sum depends on Pearson. No significance tests are given, since the cells are
+strongly autocorrelated. The largest pair is rainfall and soil, $r=0.45$: they share about
+20\% of their variance and carry 0.58 of the weight, so the model counts that much of one
+signal twice. Correlations with land cover come from the cropland contrast, cropland cells
+scoring 0.14 higher on drainage and 0.17 higher on settlement than other cells. The
+dependence is weak and cannot explain the ranking differences between aggregation rules.
+
+\begin{table}[!htbp]
+\centering
+\caption{Pearson correlation between the six scored criteria over 123{,}555 cells.}
+\label{tab:critcorr}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \textbf{Rain} & \textbf{Slope} & \textbf{Soil} & \textbf{Drain} & \textbf{LULC} & \textbf{Settl.} \\
+\midrule
+Rainfall & 1 & 0.211 & 0.449 & 0.005 & $-0.174$ & 0.000 \\
+Slope & & 1 & 0.125 & 0.177 & 0.063 & 0.082 \\
+Soil texture & & & 1 & $-0.021$ & $-0.125$ & $-0.058$ \\
+Drainage density & & & & 1 & 0.181 & $-0.007$ \\
+Land cover & & & & & 1 & 0.256 \\
+Settlement & & & & & & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sensitivity to rainfall normalisation}
+\label{sec:rainnorm}
+
+Rainfall carries 42.8\% of the weight and is the one criterion scored against the
+district's own distribution. Table~\ref{tab:rainfall} compares percentile scoring with
+fixed bands defined for this comparison, everything else held constant. Chandrapur's
+1{,}189--1{,}714~mm falls entirely in the top three bands, so fixed bands compress rainfall
+to near-uniform high scores. The High share rises to 37.65\%, the Low share falls to
+1.58\% and the whole top ten is replaced, the largest single effect in the study. Fixed
+bands would restore transferability, but within the district the criterion with the
+largest weight would separate locations at only two thresholds. The model chooses between
+locations inside one district, so we keep the percentile transform and report what it
+costs elsewhere.
+
+\begin{table}[!htbp]
+\centering
+\caption{Percentile against fixed-band rainfall scoring, everything else constant. Bands
+($\le$500~mm 0.20, $\le$750 0.35, $\le$1{,}000 0.55, $\le$1{,}250 0.75, $\le$1{,}500 0.90,
+$>$1{,}500 1.00) were defined for this comparison, not taken from a published scheme.}
+\label{tab:rainfall}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Measure} & \textbf{Percentile} & \textbf{Fixed bands} \\
+\midrule
+High share (area, km$^2$) & 6.44\% (735.0) & 37.65\% (4{,}297.1) \\
+Low share & 41.08\% & 1.58\% \\
+Mean composite & 0.673 & 0.826 \\
+Top-10 / top-25 shared with baseline & 10/10, 25/25 & 0/10, 4/25 \\
+Spearman $\rho$; class agreement & 1.0000; 100.0\% & 0.7839; 31.3\% \\
+Rainfall level contribution (ratio to weight) & 36.95\% (0.862) & 49.80\% (1.162) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scenario comparison}
+\label{sec:scen}
+
+The scenarios span 16.23~pp on the High share, about 17 times the aggregation main effect
+(Table~\ref{tab:scen}, Fig.~\ref{fig:scen}). Directions are not always the intuitive ones.
+Maximise recharge lowers the share to 2.54\% although it raises soil to 0.273, because the
+dominant soil class scores 0.60 and more soil weight pulls most of the district down.
+Low-earthwork siting raises it most, to 18.77\%, by promoting slope in a district whose
+slope scores average 0.924. Community-focused weighting reaches 11.12\% with settlement
+raised from 0.040 to 0.245. The shortlists are steadier than the shares: four of the five
+scenarios choose the same top site, (79.6768, 20.3956), and only the baseline picks
+another about 3.5~km away (Table~\ref{tab:scentop}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Planning scenarios under AHP + WLC. All pass $\mathrm{CR}<0.10$; shares are
+area-weighted.}
+\label{tab:scen}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Scenario} & \textbf{CR} & \textbf{High \%} & \textbf{Low \%} & \textbf{Slope} & \textbf{Rain} & \textbf{Drain} & \textbf{Soil} & \textbf{LULC} & \textbf{Settl.} \\
+\midrule
+Baseline (rainfall-led) & 0.0235 & 6.44 & 41.08 & 0.225 & 0.428 & 0.093 & 0.154 & 0.060 & 0.040 \\
+Maximise recharge & 0.0044 & 2.54 & 31.19 & 0.266 & 0.226 & 0.095 & 0.273 & 0.095 & 0.045 \\
+Community-focused & 0.0059 & 11.12 & 37.90 & 0.107 & 0.245 & 0.094 & 0.094 & 0.214 & 0.245 \\
+Low-earthwork (proxy) & 0.0078 & 18.77 & 16.25 & 0.367 & 0.121 & 0.172 & 0.096 & 0.200 & 0.043 \\
+Fertile farmland (proxy) & 0.0146 & 3.39 & 38.21 & 0.135 & 0.204 & 0.100 & 0.257 & 0.229 & 0.074 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Top-ranked site under each scenario; all five are Loam under cropland.}
+\label{tab:scentop}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Scenario} & \textbf{Lon} & \textbf{Lat} & \textbf{Score} & \textbf{To settlement} \\
+\midrule
+Baseline (rainfall-led) & 79.6825 & 20.3645 & 0.957 & 7.2~km \\
+Maximise recharge & 79.6768 & 20.3956 & 0.962 & 3.9~km \\
+Community-focused & 79.6768 & 20.3956 & 0.965 & 3.9~km \\
+Low-earthwork (proxy) & 79.6768 & 20.3956 & 0.957 & 3.9~km \\
+Fertile farmland (proxy) & 79.6768 & 20.3956 & 0.968 & 3.9~km \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{fig15.jpg}
+\caption{Planning scenarios: (a) weight vectors with consistency ratios, (b) High share,
+clipped to 0--20\%. The 16.23~pp spread is the effect of the weighting judgements and is
+not comparable with the 0.560~pp weighting-method effect, which holds the judgements fixed.}
+\label{fig:scen}
+\end{figure}
+
+\subsection{Cross-method consensus}
+\label{sec:consensus}
+
+The four variants proposed 35 distinct locations, 15 of them selected by all four. The
+five scenarios proposed 61, only 2 selected by all five (Tables~\ref{tab:agree}
+and~\ref{tab:cons}, Fig.~\ref{fig:agree}). Across algorithms only 2.30\% of the district
+falls between never and unanimous, so the methods disagree about a boundary zone and not
+about the structure of the map. Across scenarios partial agreement covers 19.52\% and the
+unanimous area falls from 4.63\% to 2.10\%, so changing the policy question moves the
+answer more than changing the arithmetic. Borda rank and unanimity order
+sites differently, which is why consensus ranks 13, 14, 16--23 and 25--28 belong to sites
+fewer than four variants chose. Fourteen of the fifteen unanimous sites are on cropland.
+
+\begin{table}[!htbp]
+\centering
+\caption{Agreement rasters: area by how many variants or scenarios class a cell High.}
+\label{tab:agree}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Across 4 algorithms}} & \multicolumn{3}{c}{\textbf{Across 5 scenarios}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Category} & \textbf{Count} & \textbf{Share} & \textbf{km$^2$} & \textbf{Count} & \textbf{Share} & \textbf{km$^2$} \\
+\midrule
+Unanimous & 4 of 4 & 4.63\% & 528.5 & 5 of 5 & 2.10\% & 239.9 \\
+Half or more & 3 of 4 & 0.46\% & 52.5 & 4 of 5 & 1.12\% & 128.0 \\
+ & 2 of 4 & 1.31\% & 149.3 & 3 of 5 & 1.80\% & 205.8 \\
+Minority & -- & -- & -- & 2 of 5 & 5.25\% & 599.0 \\
+ & 1 of 4 & 0.53\% & 60.8 & 1 of 5 & 11.35\% & 1{,}294.8 \\
+Never High & 0 & 93.07\% & 10{,}621.3 & 0 & 78.38\% & 8{,}944.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The fifteen sites selected by all four variants, by Borda score. C-rank is the
+position among all 35 proposed locations.}
+\label{tab:cons}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr@{\hspace{2em}}rrrrrr}
+\toprule
+\textbf{C-rank} & \textbf{Lon} & \textbf{Lat} & \textbf{$B$} & \textbf{Best} & \textbf{Mean rk} &
+\textbf{C-rank} & \textbf{Lon} & \textbf{Lat} & \textbf{$B$} & \textbf{Best} & \textbf{Mean rk} \\
+\midrule
+1 & 79.6825 & 20.3645 & 100 & 0.958 & 1.0 & 9 & 79.3658 & 20.4295 & 57 & 0.922 & 11.8 \\
+2 & 79.6712 & 20.3023 & 95 & 0.932 & 2.2 & 10 & 79.7673 & 19.6664 & 51 & 0.920 & 13.2 \\
+3 & 79.4336 & 20.5086 & 89 & 0.926 & 3.8 & 11 & 79.8239 & 20.2006 & 48 & 0.910 & 14.0 \\
+4 & 79.9653 & 20.0423 & 85 & 0.931 & 4.8 & 12 & 79.3262 & 20.4549 & 42 & 0.915 & 15.5 \\
+5 & 79.9030 & 20.1779 & 82 & 0.924 & 5.5 & 15 & 79.4252 & 20.4266 & 36 & 0.913 & 17.0 \\
+6 & 79.5948 & 20.3786 & 81 & 0.926 & 5.8 & 24 & 79.7701 & 19.9349 & 18 & 0.885 & 21.5 \\
+7 & 79.4619 & 20.3956 & 76 & 0.920 & 7.0 & 29 & 79.5722 & 20.2062 & 12 & 0.873 & 23.0 \\
+8 & 79.9228 & 20.3051 & 65 & 0.917 & 9.8 & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{fig16.jpg}
+\caption{Agreement rasters on one four-category scale. (a) Across the four method
+combinations, leaving 528.5~km$^2$ High under all four (printed rounded as 528). (b)
+Across the five scenarios, leaving 239.9~km$^2$. ``Half or more'' replaces ``majority''
+because 2 of 4 falls in it.}
+\label{fig:agree}
+\end{figure}
+
+The 15 common sites and the 528.5~km$^2$ classed High by every algorithm carry no
+methodological commitment, and we propose them as the priority zone for field screening
+(Fig.~\ref{fig:A_field}). Consensus is not evidence of correctness. The four variants share
+criteria, scoring and data, so they can agree and be wrong together, as the soil-legend
+error showed: before its correction every baseline candidate sat on one misread class, and
+no cross-method comparison could have revealed it.
+
+\subsection{Sensitivity analysis}
+\label{sec:sens}
+
+In the one-way perturbation, scaling each weight by $1\pm0.20$, with the others
+renormalised, retains 87.5\% of the top ten on average across twelve runs, with a worst
+case of 60\% and a maximum rank shift of three. By mean absolute change in the High share
+the order is soil (1.42~pp), rainfall (1.24), slope (1.16), drainage (0.61), land cover
+(0.27) and settlement (0.08), which does not match the weight order (Fig.~\ref{fig:sens}a).
+
+For map removal, we drop each criterion, renormalise the rest and compute
+\begin{equation}
+S_i = \frac{1}{m}\sum_{k=1}^{m}\frac{\left|V_k - V'_{i,k}\right|}{V_k}\times100,
+\label{eq:removal}
+\end{equation}
+where $V'_{i,k}$ is the composite without criterion $i$. This adapts \cite{lodwick1990},
+which divides by the number of parameters. Our aggregation already divides by the weights
+present (Eq.~\ref{eq:wlc}), so we drop that step. Removing rainfall leaves none of the top
+ten (Table~\ref{tab:removal}). Drainage changes the surface by only 4.36\% yet leaves 3 of
+10 standing, while slope, with 2.4 times its weight, leaves 5. Removal also shows which
+criteria hold the composite down: removing soil raises the High share by 7.67~pp because
+Clay Loam scores 0.60 over 77.82\% of the district, while removing slope or land cover
+lowers it, since both score high almost everywhere.
+
+\begin{table}[!htbp]
+\centering
+\caption{Map removal. $S_i$ is Eq.~\ref{eq:removal}; retained counts top-ten sites
+surviving removal; High \% is the share after removal (baseline 6.44\%).}
+\label{tab:removal}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Removed} & \textbf{Weight} & \textbf{$S_i$ (\%)} & \textbf{Max (\%)} & \textbf{Mean $|\Delta V|$} & \textbf{Retained} & \textbf{High \%} \\
+\midrule
+Rainfall & 0.428 & 15.427 & 51.32 & 0.0939 & 0/10 & 8.98 \\
+Slope & 0.225 & 12.106 & 46.74 & 0.0745 & 5/10 & 3.33 \\
+Drainage & 0.093 & 4.356 & 17.73 & 0.0282 & 3/10 & 11.56 \\
+Soil & 0.154 & 4.241 & 26.91 & 0.0278 & 4/10 & 14.12 \\
+Land cover & 0.060 & 3.044 & 21.64 & 0.0184 & 9/10 & 5.38 \\
+Settlement & 0.040 & 1.950 & 10.63 & 0.0123 & 5/10 & 6.93 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{fig17.jpg}
+\caption{Sensitivity of the baseline. (a) Mean absolute change in High share under
+$\pm$20\% perturbation of each weight. (b) Top-ten sites retained and (c) change in High
+share when each criterion is removed, after \cite{lodwick1990}. Soil leads (a) but
+supplies only 9.7\% of the variance (Fig.~\ref{fig:level}) because it puts 77.8\% of the
+district on one value, which slides across the 0.85 breakpoint as a block.}
+\label{fig:sens}
+\end{figure}
+
+The level contribution
+\cite{napolitano1996} is the share of the score's level a criterion supplies,
+\begin{equation}
+W_i = \frac{1}{m}\sum_{k=1}^{m}\frac{w_i\, r_{i,k}}{V_k}\times100 .
+\label{eq:level}
+\end{equation}
+For influence on which cells score higher we use the Pratt variance share. The WLC
+composite is an exact linear combination, so the standardised coefficient of $V$ on $r_i$
+is $\beta_i=w_i\sigma(r_i)/\sigma(V)$ and
+\begin{equation}
+P_i = \beta_i\,\mathrm{corr}(r_i,V), \qquad \sum_{i=1}^{n} P_i = 1,
+\label{eq:pratt}
+\end{equation}
+partitions the variance of the composite (Table~\ref{tab:level}, Fig.~\ref{fig:level}).
+Both are computed for AHP + WLC, since the variance share needs a linear aggregator.
+
+\begin{table}[!htbp]
+\centering
+\caption{Assigned weight against level contribution (Eq.~\ref{eq:level}) and variance
+share (Eq.~\ref{eq:pratt}), with ratios to the weight. Level SD is the standard deviation
+of the per-cell level share.}
+\label{tab:level}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Criterion} & \textbf{Assigned \%} & \textbf{Level \% (ratio)} & \textbf{Level SD} & \textbf{Variance \% (ratio)} \\
+\midrule
+Rainfall & 42.8 & 36.9 (0.86) & 9.33 & 72.0 (1.68) \\
+Slope & 22.5 & 31.6 (1.40) & 5.92 & 9.7 (0.43) \\
+Soil texture & 15.4 & 12.5 (0.81) & 3.39 & 9.7 (0.63) \\
+Land cover & 6.0 & 7.9 (1.32) & 2.92 & 0.5 (0.08) \\
+Drainage density & 9.3 & 7.2 (0.77) & 4.22 & 6.5 (0.70) \\
+Settlement & 4.0 & 3.9 (0.98) & 2.26 & 1.6 (0.40) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{fig18.jpg}
+\caption{Two decompositions of the AHP + WLC composite: level share
+(Eq.~\ref{eq:level}) and Pratt variance share (Eq.~\ref{eq:pratt}). (a) Assigned weight
+and both shares; (b) both as ratios to the weight, 1.0 marking a criterion that takes its
+assigned share. Land cover takes 1.32 times its weight in level and 0.08 times in
+variance.}
+\label{fig:level}
+\end{figure}
+
+Criteria that score well everywhere take more than their weight in level: slope 1.40
+times, because the district is flat, and land cover 1.32 times, because cropland dominates.
+Soil falls to 0.81 and drainage to 0.77. In variance the picture inverts. Rainfall supplies
+72.0\% of the variance, 1.68 times its weight, and slope only 9.7\%, 0.43 times. A
+criterion that is high almost everywhere lifts the score without separating locations.
+The variance share partitions the continuous score, not membership of the High class,
+which is why perturbation, measured on class share, puts soil first.
+
+The analyses measure three things often collapsed into one
+word: assigned importance (the weight), global influence (how far the surface moves) and
+local ranking influence (which of the good sites come out on top). They share one
+conclusion. Weight is a poor predictor of influence.
+
+District-wide spread does not explain retention:
+settlement proximity has the largest standard deviation over all cells (0.343) and
+drainage the second (0.303). Inside the 7{,}966 High cells the answer is different
+(Table~\ref{tab:disp}). Ranked by the dispersion of $w_ir_i$, the criteria fall in exactly
+the order of top-ten retention under removal. Inside a zone where every candidate already
+scores well, a criterion can reorder candidates only if its weighted contribution still
+differs between them. Slope scores 0.905--0.993 at all 25 sites, so removing it shifts
+them alike. Weight governs how far the whole surface moves. Dispersion within the selected
+zone governs which sites come out on top, and a weight table reports only the first.
+
+\begin{table}[!htbp]
+\centering
+\caption{Weighted dispersion within the High zone (7{,}966 cells) against shortlist
+disruption under removal (Table~\ref{tab:removal}).}
+\label{tab:disp}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Criterion} & \textbf{sd($w_ir_i$) in High} & \textbf{Weight} & \textbf{Top-10 retained} \\
+\midrule
+Rainfall & 0.0197 & 0.428 & 0/10 \\
+Drainage density & 0.0172 & 0.093 & 3/10 \\
+Soil texture & 0.0135 & 0.154 & 4/10 \\
+Settlement & 0.0090 & 0.040 & 5/10 \\
+Slope & 0.0040 & 0.225 & 5/10 \\
+Land cover & 0.0034 & 0.060 & 9/10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\label{sec:loam}Rescoring Loam from 1.00 to 0.80, the score of Sandy Clay Loam, moves the High share from
+6.44\% to 6.40\% and keeps 2 of the top 5, 6 of the top 10 and 20 of the top 25. The top
+site survives, shifting 1.7~km within its cluster. The Sandy Clay Loam site at rank~4
+rises to rank~2, and three of the other four Loam sites in the top five fall away. The map
+does not depend on the Loam score. The order of the shortlist does, and the leading Loam
+sites are conditional on Loam being mapped correctly at the 250~m resolution of SoilGrids.
+
+\subsection{Agreement with recorded water works}
+\label{sec:validation}
+
+Every one of the 20 surfaces ranks MGNREGA water works above random district cells, with
+AUC from 0.629 to 0.715 and every 95\% interval above 0.5 (Table~\ref{tab:val},
+Fig.~\ref{fig:valcurves}; all 20 in Table~\ref{tab:B_auc}). The negative control, with
+the baseline cells shuffled, gives 0.496. High land holds 1.93 times its area share of
+works and Low land 0.52 times, and all four methods agree on the direction (High 1.84--1.95,
+Low 0.52--0.62). The map of works over the baseline classes is Fig.~\ref{fig:valmap}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Agreement with 3{,}119 MGNREGA water works against 10{,}000 background cells,
+baseline scenario. AUC with 95\% bootstrap interval; PR AUC against prevalence 0.238;
+gain = share of works over share of area in the class; sensitivity = share of works
+scoring above 0.85.}
+\label{tab:val}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Method} & \textbf{ROC AUC [95\% CI]} & \textbf{PR AUC} & \textbf{Boyce} & \textbf{Gain High} & \textbf{Gain Low} & \textbf{Sensitivity} \\
+\midrule
+AHP + WLC & 0.661 [0.650, 0.672] & 0.360 & 0.836 & 1.93 & 0.52 & 12.4\% \\
+AHP + TOPSIS & 0.629 [0.618, 0.640] & 0.331 & 0.873 & 1.84 & 0.62 & 10.4\% \\
+Fuzzy + WLC & 0.663 [0.652, 0.674] & 0.362 & 0.837 & 1.95 & 0.52 & 11.8\% \\
+Fuzzy + TOPSIS & 0.631 [0.620, 0.642] & 0.334 & 0.881 & 1.87 & 0.62 & 9.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[b]{0.37\textwidth}\centering
+\includegraphics[width=\textwidth]{fig_val_roc.jpg}\\[-0.3em]
+{\small (a)}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.61\textwidth}\centering
+\includegraphics[width=\textwidth]{fig_val_gain.jpg}\\[-0.3em]
+{\small (b)}
+\end{minipage}
+\caption{Agreement with recorded water works, baseline scenario. (a) ROC curves for the
+four methods, with AUC and 95\% interval (2{,}000 bootstraps, seed 42). (b) Share of
+district area (pale) and of works (solid) in each class, with the ratio above each pair.
+Presences are works in the water categories, mostly not harvesting structures
+(Section~\ref{sec:validation}).}
+\label{fig:valcurves}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_val_map.jpg}
+\caption{The 3{,}119 retained works over the baseline classes, with block lines drawn from
+the 15 Census 2011 talukas (an approximation to the MGNREGA blocks). Works are category
+segments WC and WH, not verified structures.}
+\label{fig:valmap}
+\end{figure}
+
+The two labellers agreed on 75.8\% of photos
+($\kappa=0.459$ on six labels, 0.392 on structure or not), moderate agreement on the usual
+reading \cite{landis1977}. A harvesting structure was visible in 16.7\% of WC photos and
+16.7\% of WH photos under the strict rule, and in 50.0\% and 46.7\% under the lenient one.
+No category passed the protocol's inclusion rule. Between half and five-sixths of the
+presence points are therefore not harvesting structures, which dilutes every AUC towards
+0.5. The figures are a lower bound on agreement with built structures. Photo-confirmed
+works as presences give higher point estimates with wide intervals: AUC 0.684 [0.530,
+0.815] for the strict set ($n=12$) and 0.696 [0.614, 0.771] for the lenient set ($n=42$).
+
+Between methods, WLC beats TOPSIS by 0.030 to 0.034 in paired comparison, with intervals
+excluding zero and DeLong $p<10^{-100}$. Within cropland the gap disappears: all four
+methods score 0.670 there, so TOPSIS loses its agreement on non-cropland cells. AHP and
+Fuzzy-AHP differ by 0.002. DeLong rates that difference significant ($p\approx10^{-67}$)
+only because the two surfaces are almost identical, which makes the test very precise. In
+size it is negligible.
+
+Across scenarios under AHP + WLC, the AUC is 0.661 for the baseline, 0.668
+community-focused, 0.691 maximise recharge, 0.691 low-earthwork and 0.710 fertile
+farmland. Changing the weighting judgements moves agreement by 0.049, the aggregation rule
+by about 0.03 and the weighting method by 0.002, the same ordering Fig.~\ref{fig:effects}
+shows for class shares. The farmland scenario's lead needs care. MGNREGA works sit on
+cropland (87.8\% of works against 61.1\% of background cells) and that scenario raises the
+land-cover weight to 0.229. Its higher AUC means closer to where MGNREGA built, not better
+for harvesting, and it cannot rank the scenarios.
+
+Thinning to one work per 1~km cell keeps 2{,}563 works and gives AUC
+0.654 [0.641, 0.666] for AHP + WLC, so clusters of works do not drive the result. Works sit
+slightly farther from settlement than background cells do (median 6.12 against 5.81~km,
+Mann--Whitney $p=0.001$), and removing the settlement criterion lowers AUC by 0.001--0.004.
+Land cover alone gives 0.644, the best single criterion, ahead of rainfall (0.606), slope
+(0.578), drainage (0.563), soil (0.557) and settlement (0.539). The combined model beats
+each of them, only modestly in the case of land cover, but within cropland, where land
+cover contributes nothing, it still scores 0.670, so the other five criteria carry real
+information. The Boyce index of 0.84--0.88 shows works becoming more frequent than expected
+as scores rise; its spread under randomness is wide (SD 0.26 in our implementation), so it
+supports the AUC rather than standing alone (scores by class in Fig.~\ref{fig:A_valscores}).
+
+\subsection{Surface suitability against aquifer capacity}
+\label{sec:cgwb}
+
+CGWB's aquifer-mapping report \cite{cgwb2021} proposes 418 recharge structures (150
+percolation tanks, 112 check dams and 156 recharge shafts). They are a water-budget
+allocation within a depth-to-water feasibility zone: recharge only where the post-monsoon
+water table is deeper than 3~m and not rising, structure numbers set by surplus monsoon
+runoff and fixed unit capacities, and locations described as tentative, with the placement
+of individual points unpublished. Against the same background the baseline scores them
+below chance, AUC 0.362 [0.341, 0.382], and the result holds for each type (check dams
+0.364, percolation tanks 0.386, recharge shafts 0.337). Of the proposed sites 70.3\% fall
+on Low land, which is 41.1\% of the area, and 1.0\% on High.
+
+The reason is that the two answer different questions. \framingA{Our model asks where
+plentiful rain falls on gentle, permeable, farmed land with drainage and demand nearby,
+which favours the wetter north-east. CGWB asks where the aquifer has empty space, which
+favours the drier west and south.} CGWB judges recharge infeasible in six north-eastern
+blocks (Jiwati, Mul, Nagbhir, Pombhurna, Saoli and Sindewahi), where the post-monsoon water
+table is shallow and rising. Those blocks cover 31.2\% of the district but hold 43.1\% of
+the baseline High area and 13 of the top 25 sites. MGNREGA water works cluster in the
+north-east too (Chimur 435, Nagbhir 351 and Brahmapuri 342 retained works). Built works
+therefore match the model, while aquifer-capacity siting does not. The model has no layer
+that sees depth to water or aquifer storage.
+
+We did not tune the model to CGWB's points and do not think it should be. Reproducing them
+would need depth-to-water, specific-yield, watershed-surplus and fine stream data that the
+project lacks, could not recover the unpublished placement step, and would be circular
+for a reference the model is then compared with. The fair use is at block level: CGWB's
+feasibility split can say which High zones suit recharge and which suit storage, with no
+change to any score (Table~\ref{tab:structure}). \framingA{Read together, the surface map
+locates runoff worth capturing and the CGWB map indicates whether that water should
+recharge the aquifer or be stored.}
+
+\begin{table}[!htbp]
+\centering
+\caption{Reading the suitability map with CGWB's recharge feasibility to choose a
+structure type. A discussion point and future work; no score changes.}
+\label{tab:structure}
+\small
+\begin{tabular}{L{2.2cm} L{5.6cm} L{6.6cm}}
+\toprule
+\textbf{This map} & \textbf{CGWB} & \textbf{Suggested structures} \\
+\midrule
+High & Recharge feasible (deep water table, aquifer space) & Recharge structures: percolation tanks, check dams, shafts \\
+High & Recharge not feasible (shallow, rising water table, as in the north-east) & Storage structures: farm ponds, village tanks for dry-season use \\
+Low & Recharge feasible & Fewer, targeted recharge structures, as CGWB plans \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Derived hydrological surfaces}
+
+Table~\ref{tab:hydro} summarises the supporting surfaces for the 100~mm storm
+(Fig.~\ref{fig:A_hydro}). Curve Number 89 covers 62.6\% of the district, where 70~mm of a
+100~mm storm runs off, and the district mean coefficient is 0.637. No annual runoff volume
+is reported.
+
+\begin{table}[!htbp]
+\centering
+\caption{Derived hydrological surfaces; runoff for a 100~mm design storm.}
+\label{tab:hydro}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Surface} & \textbf{Min} & \textbf{Max} & \textbf{Mean} \\
+\midrule
+Drainage density (km/km$^2$) & 0.000 & 0.848 & 0.233 \\
+SCS Curve Number (AMC II) & 55 & 100 & 85.97 \\
+Runoff depth $Q$ (mm) & 12.83 & 100.00 & 63.65 \\
+Runoff coefficient $C$ & 0.128 & 1.000 & 0.637 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limitations}
+\label{sec:limits}
+
+The MGNREGA data are presence-only, and
+works are sited by people with land, budgets and administrative priorities, not by
+suitability alone, so agreement with practice is not agreement with an ideal. The category
+codes are noisy, with harvesting structures visible in 17--50\% of audited photos, and the
+moderate AUC of about 0.66 is best read as a lower bound. The audit's labeller agreement was
+moderate ($\kappa=0.459$). Phase~I geotags were added retrospectively. Nothing here
+shows that a High site is a good site, or that one scenario serves harvesting better than
+another.
+
+The model has no depth-to-water or aquifer-capacity layer, since its criteria are surface
+controls.
+Lithology, lineaments, geomorphology and aquifer type were left out so that every input is
+open and consistently gridded, and Section~\ref{sec:cgwb} shows that this omission matters:
+CGWB's recharge-infeasible blocks hold 43.1\% of the High area. Site-level hydrogeological
+checks remain part of pre-construction practice.
+
+Storage is not modelled. \framingA{The soil ordering favours permeable soils (Loam
+best), which suits recharge structures. Farm ponds and tanks would prefer clay, and a
+storage-oriented variant would reverse the ordering.} We list it as future work.
+
+Reading the class legend from the source file,
+not an assumed coding, corrected an error worth $-12.07$~pp. One exposure remains: the head
+of the shortlist rests on Loam, 0.38\% of the district and near the 250~m resolution of
+its input, and rescoring it keeps only 2 of the top five sites.
+
+The cutoff scheme alone spans 36.43~pp, and the share should
+never be quoted without it. The weights are one internally consistent view from the study
+team, specified once and not reviewed by an external panel. The 16.23~pp scenario range
+shows how far other judgements could move the result, and a second elicitation from
+district practitioners would test them directly.
+
+The grid sits between the finest inputs (SoilGrids
+250~m, HydroSHEDS $\sim$90~m) and the coarsest (CHIRPS $\sim$5.3~km). For rainfall and soil
+no finer open product exists. Finer land cover (10~m), elevation (30~m) and population
+(100~m) are available and would help. Inputs were clipped to the district, so distance and
+density see only in-district features. About a quarter of the district (24.4\%) lies
+within 5~km of the border, and nine of the 25 sites do, though rank~1 sits 27~km inside. HydroRIVERS
+understates the network (0.242 against 0.5--2.0~km/km$^2$), so the drainage anchors would
+need recalibration for a flow-accumulation network. TOPSIS counts the rainfall--soil overlap
+($r=0.45$) partly twice. The cost and fertility scenarios are proxies, clipping and slope
+derivation are manual, and transferability is argued from how the model is built rather
+than shown on a second district.
+
+\subsection{Future scope}
+\label{sec:future}
+
+Three extensions follow directly from the agreement test: record-level verification of
+works, so that the presence set holds structures rather than category codes; a larger photo
+audit restricted to the WC and WH segments; and a learned model fitted on the same stack,
+whose feature importances could be set against the AHP weights. The CGWB comparison names
+the next layer. CGWB's depth-to-water and feasibility map, followed by GSI Bhukosh geology
+and lineaments, NRSC groundwater-prospect maps and India-WRIS water levels, would let the
+model separate recharge sites from storage sites, and a storage-oriented variant with the
+soil ordering reversed would complete the pairing of Table~\ref{tab:structure}. Beyond
+these, finer land cover and elevation, a flow-accumulation drainage network with
+recalibrated anchors, inputs re-exported against a 20~km buffer, outranking and
+compromise-programming rules such as PROMETHEE and VIKOR, results reported under more than
+one cutoff scheme, and year-by-year runs would each remove a limitation stated above.
+
+%=======================================================================
+\section{Conclusion}
+\label{sec:concl}
+
+We built a GIS-MCDA for \framingA{surface rainwater-harvesting suitability} in Chandrapur
+district around three weaknesses in common practice: normalisation that does not
+transfer, weights that are asserted rather than tested, and method choices whose influence
+is never separated from the data. Six anchored criteria, weighted by AHP at
+$\mathrm{CR}=0.0235$ and combined over 123{,}555 cells, class 6.44\% of the district
+(735.0~km$^2$) as highly suitable and give 25 ranked sites with the values behind each
+rank.
+
+Four findings reach beyond the district. Analyst decisions dominate algorithm choice:
+rainfall scoring moves the High share by 31.21~pp, the cutoff scheme by 36.43, the
+judgements by 16.23 and a corrected data error by 12.07, against 0.957 for aggregation and
+0.560 for weighting, and method disagreement is confined to scores of 0.817--0.889. The
+algorithm matters more for the shortlist than for the map, with aggregation replacing half
+the top ten and weighting none. Weight is a poor guide to influence, and dispersion within
+the High zone predicts which sites a criterion can reorder. Finally, 528.5~km$^2$ and 15
+sites are chosen by all four variants, and we propose them for field screening because they
+do not depend on which method a planner trusts.
+
+Recorded MGNREGA water works agree with the map. The baseline ranks them above random
+district cells (AUC 0.661, 95\% CI 0.650--0.672) and High land holds 1.9 times its area
+share of works. Because only 17--50\% of audited works are harvesting structures, this is a
+lower bound on agreement with built structures and not a measure of accuracy. The
+agreement shows the same ordering as the class shares, judgements first and algorithm
+last. CGWB's proposed recharge sites fall mostly on Low land (70.3\%), and 13 of the top 25
+sites lie in blocks where CGWB judges recharge infeasible, so siting a structure in
+Chandrapur needs this map and an aquifer-capacity map together.
+
+%=======================================================================
+\section*{Declarations}
+
+\subsection*{Data availability and reproducibility}
+All model inputs are openly
+available as cited. Every table and generated figure in Sections~\ref{sec:data} to
+\ref{sec:results} is reproduced from the analysis repository
+\url{https://github.com/Ad1roxx/Major-Project-RWH} by \texttt{tools/paper\_figures.py} and
+\texttt{tools/build\_figure\_data.py}; the agreement test by
+\texttt{tools/validate\_mgnrega.py}; and the map figures by \texttt{tools/qgis\_figures.py}
+after \texttt{tools/prep\_map\_layers.py}. All random steps are seeded. The validation
+inputs are public (Bhuvan Bhugram). Observer names are removed from every processed file,
+and the audit photographs are not shared because they may show people.
+
+\subsection*{Conflicts of interest}
+The authors declare no competing interests.
+
+%=======================================================================
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1pt}
+\bibitem{cgwb2021} Nelofar, N. K. Nanda, and V. Venktesham, ``Aquifer mapping and management of ground water resources, Chandrapur District, Maharashtra,'' Central Ground Water Board (NAQUIM), Central Region, Nagpur, India, 2021. [Online]. Available: https://cgwb.gov.in/cgwbpnm/publication-detail/209
+
+
+\bibitem{gsda2024} Groundwater Surveys and Development Agency and Central Ground Water Board, ``Report on the dynamic groundwater resources of Maharashtra 2023,'' GSDA, Pune, India, 2024.
+
+
+\bibitem{gadm} GADM, ``Database of Global Administrative Areas, version 4.1,'' 2022. [Online]. Available: https://gadm.org
+
+
+\bibitem{lehner2013} B. Lehner and G. Grill, ``Global river hydrography and network routing: Baseline data and new approaches to study the world's large river systems,'' \emph{Hydrological Processes}, vol. 27, no. 15, pp. 2171--2186, 2013.
+
+
+\bibitem{datameet} Survey of India, official boundary of India, distributed by DataMeet, ``maps: Country/india-soi.geojson,'' CC BY-SA 2.5. [Online]. Available: https://github.com/datameet/maps
+
+
+\bibitem{census2011} Office of the Registrar General and Census Commissioner, India, \emph{Census of India 2011}, sub-district boundaries, distributed in datta07, ``INDIAN-SHAPEFILES,'' GitHub repository. [Online]. Available: https://github.com/datta07/INDIAN-SHAPEFILES
+
+
+\bibitem{seif2024} A. K. Seif, A. Masria, M. Ghareeb, A. A. Saleh, K. Soliman, and A. I. Ammar, ``Identifying managed aquifer recharge and rain water harvesting sites and structures for storing non-conventional water using GIS-based multi-criteria decision analysis approach,'' \emph{Applied Water Science}, vol. 14, art. 181, 2024, doi: 10.1007/s13201-024-02246-8.
+
+
+\bibitem{alhasani2024} B. Al-Hasani, M. Abdellatif, I. Carnacina, C. Harris, A. Al-Quraishi, B. F. Maaroof, and S. L. Zubaidi, ``Integrated geospatial approach for adaptive rainwater harvesting site selection under the impact of climate change,'' \emph{Stochastic Environmental Research and Risk Assessment}, vol. 38, pp. 1009--1033, 2024, doi: 10.1007/s00477-023-02611-0.
+
+
+\bibitem{mustapha2026} A. Mustapha, Z. Qadem, A. Qadem, and A. Salem, ``Integrated GIS-based multi-criteria approach for rainwater harvesting site selection in the Moulouya Basin, Morocco,'' \emph{Journal of Hydrology: Regional Studies}, vol. 64, art. 103123, 2026.
+
+
+\bibitem{haziq2022} M. A. Haziq and A. R. Ibrahimi, ``Identification of suitable sites for rainwater harvesting using GIS in Kandahar Province, Afghanistan,'' \emph{Indian Journal of Science and Technology}, vol. 15, no. 47, pp. 2646--2661, 2022, doi: 10.17485/IJST/v15i47.1289.
+
+
+\bibitem{resen2025} S. M. Resen, A. A. Abbas, and Z. A. Hamza, ``GIS- and remote sensing-based multi-criteria analysis for rainwater harvesting site selection: A case study of Wadi Sarkhar Watershed, Wasit, Iraq,'' \emph{International Journal of Design \& Nature and Ecodynamics}, vol. 20, no. 5, pp. 1007--1017, May 2025.
+
+
+\bibitem{fetene2026} T. A. Fetene, A. M. Kidanemariam, F. A. Menayehu, T. S. Alemu, and F. D. Alemu, ``A GIS-based multi-criteria evaluation for rainwater harvesting suitability in Awi Zone, Northwestern Ethiopia,'' \emph{Discover Water}, vol. 6, art. 1, 2026, doi: 10.1007/s43832-025-00303-0.
+
+
+\bibitem{alene2022} A. Alene, M. Yibeltal, A. Abera, T. G. Andualem, and S. S. Lee, ``Identifying rainwater harvesting sites using integrated GIS and a multi-criteria evaluation approach in semi-arid areas of Ethiopia,'' \emph{Applied Water Science}, vol. 12, art. 238, 2022, doi: 10.1007/s13201-022-01756-7.
+
+
+\bibitem{adham2018} A. Adham, K. N. Sayl, R. Abed, M. A. Abdeladhim, J. G. Wesseling, M. Riksen, L. Fleskens, U. Karim, and C. J. Ritsema, ``A GIS-based approach for identifying potential sites for harvesting rainwater in the Western Desert of Iraq,'' \emph{International Soil and Water Conservation Research}, vol. 6, no. 4, pp. 297--304, 2018.
+
+
+\bibitem{lodwick1990} W. A. Lodwick, W. Monson, and L. Svoboda, ``Attribute error and sensitivity analysis of map operations in geographical information systems,'' \emph{International Journal of Geographical Information Systems}, vol. 4, no. 4, pp. 413--428, 1990.
+
+
+\bibitem{napolitano1996} P. Napolitano and A. G. Fabbri, ``Single-parameter sensitivity analysis for aquifer vulnerability assessment using DRASTIC and SINTACS,'' in \emph{HydroGIS 96}, IAHS Publ. no. 235, 1996, pp. 559--566.
+
+
+\bibitem{saaty1980} T. L. Saaty, \emph{The Analytic Hierarchy Process: Planning, Priority Setting, Resource Allocation}. New York, NY, USA: McGraw-Hill, 1980.
+
+
+\bibitem{saaty1990} T. L. Saaty, ``How to make a decision: The Analytic Hierarchy Process,'' \emph{European Journal of Operational Research}, vol. 48, no. 1, pp. 9--26, 1990.
+
+
+\bibitem{buckley1985} J. J. Buckley, ``Fuzzy hierarchical analysis,'' \emph{Fuzzy Sets and Systems}, vol. 17, no. 3, pp. 233--247, 1985.
+
+
+\bibitem{chang1996} D.-Y. Chang, ``Applications of the extent analysis method on fuzzy AHP,'' \emph{European Journal of Operational Research}, vol. 95, no. 3, pp. 649--655, 1996.
+
+
+\bibitem{rezaei2015} J. Rezaei, ``Best-worst multi-criteria decision-making method,'' \emph{Omega}, vol. 53, pp. 49--57, 2015.
+
+
+\bibitem{zou2006} Z.-H. Zou, Y. Yun, and J.-N. Sun, ``Entropy method for determination of weight of evaluating indicators in fuzzy synthetic evaluation for water quality assessment,'' \emph{Journal of Environmental Sciences}, vol. 18, no. 5, pp. 1020--1023, 2006.
+
+
+\bibitem{hwang1981} C.-L. Hwang and K. Yoon, \emph{Multiple Attribute Decision Making: Methods and Applications}. Berlin, Germany: Springer, 1981.
+
+
+\bibitem{malczewski2006} J. Malczewski, ``GIS-based multicriteria decision analysis: A survey of the literature,'' \emph{International Journal of Geographical Information Science}, vol. 20, no. 7, pp. 703--726, 2006.
+
+
+\bibitem{brans1986} J.-P. Brans, P. Vincke, and B. Mareschal, ``How to select and how to rank projects: The PROMETHEE method,'' \emph{European Journal of Operational Research}, vol. 24, no. 2, pp. 228--238, 1986.
+
+
+\bibitem{opricovic2004} S. Opricovic and G.-H. Tzeng, ``Compromise solution by MCDM methods: A comparative analysis of VIKOR and TOPSIS,'' \emph{European Journal of Operational Research}, vol. 156, no. 2, pp. 445--455, 2004.
+
+
+\bibitem{hanley1982} J. A. Hanley and B. J. McNeil, ``The meaning and use of the area under a receiver operating characteristic (ROC) curve,'' \emph{Radiology}, vol. 143, no. 1, pp. 29--36, 1982.
+
+
+\bibitem{delong1988} E. R. DeLong, D. M. DeLong, and D. L. Clarke-Pearson, ``Comparing the areas under two or more correlated receiver operating characteristic curves: A nonparametric approach,'' \emph{Biometrics}, vol. 44, no. 3, pp. 837--845, 1988.
+
+
+\bibitem{hirzel2006} A. H. Hirzel, G. Le Lay, V. Helfer, C. Randin, and A. Guisan, ``Evaluating the ability of habitat suitability models to predict species presences,'' \emph{Ecological Modelling}, vol. 199, no. 2, pp. 142--152, 2006.
+
+
+\bibitem{funk2015} C. Funk \emph{et al.}, ``The climate hazards infrared precipitation with stations: A new environmental record for monitoring extremes,'' \emph{Scientific Data}, vol. 2, art. 150066, 2015. (Data used: CHIRPS v3.0.)
+
+
+\bibitem{lehner2008} B. Lehner, K. Verdin, and A. Jarvis, ``New global hydrography derived from spaceborne elevation data,'' \emph{Eos}, vol. 89, no. 10, pp. 93--94, 2008.
+
+
+\bibitem{hengl2017} T. Hengl \emph{et al.}, ``SoilGrids250m: Global gridded soil information based on machine learning,'' \emph{PLOS ONE}, vol. 12, no. 2, art. e0169748, 2017, doi: 10.1371/journal.pone.0169748. Data product TEXMHT\_M\_sl1, ISRIC World Soil Information, 10 March 2017.
+
+
+\bibitem{friedl2022} M. Friedl and D. Sulla-Menashe, ``MODIS/Terra+Aqua Land Cover Type Yearly L3 Global 500m SIN Grid V061,'' NASA EOSDIS Land Processes DAAC, 2022, doi: 10.5067/MODIS/MCD12Q1.061. (Data used: the 2024 annual product.)
+
+
+\bibitem{tatem2017} A. J. Tatem, ``WorldPop, open data for spatial demography,'' \emph{Scientific Data}, vol. 4, art. 170004, 2017.
+
+
+\bibitem{tr55} USDA Natural Resources Conservation Service, \emph{Urban Hydrology for Small Watersheds}, Technical Release 55, 2nd ed. Washington, DC, USA, 1986.
+
+
+\bibitem{brouwer1988} C. Brouwer, K. Prins, M. Kay, and M. Heibloem, \emph{Irrigation Water Management: Training Manual No. 5, Irrigation Methods}. Rome, Italy: FAO, 1988.
+
+
+\bibitem{bhuvan} National Remote Sensing Centre, ISRO, ``Bhuvan Bhugram: Accepted geotags,'' [Online]. Available: https://bhuvan-app2.nrsc.gov.in/bhugram/bhugram\_dashboard/ (accessed Oct. 4, 2026).
+
+
+\bibitem{cohen1960} J. Cohen, ``A coefficient of agreement for nominal scales,'' \emph{Educational and Psychological Measurement}, vol. 20, no. 1, pp. 37--46, 1960.
+
+
+\bibitem{efron1993} B. Efron and R. J. Tibshirani, \emph{An Introduction to the Bootstrap}. New York, NY, USA: Chapman \& Hall, 1993.
+
+
+\bibitem{landis1977} J. R. Landis and G. G. Koch, ``The measurement of observer agreement for categorical data,'' \emph{Biometrics}, vol. 33, no. 1, pp. 159--174, 1977.
+\end{thebibliography}
+
+\label{end:mainbody}
+%=======================================================================
+%  ANNEXURES (outside the 30-page main body)
+%=======================================================================
+\clearpage
+\appendix
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{figure}{0}
+\section*{Annexure A: Supplementary figures}
+\addcontentsline{toc}{section}{Annexure A}
+
+These figures support the main text at the points where they are cited. Captions carry the
+detail that was moved out of the main body.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig03.jpg}
+\caption{Preprocessing chain. Seven sources reach one common grid through build, reproject,
+mask, fill, derive and score, giving six criteria with their weights. Scoring forms: fixed
+ramps for slope, drainage and settlement; class lookups for soil and land cover;
+district-relative percentile for rainfall. Sources: CHIRPS v3.0 2014--2024; HydroSHEDS
+3$''$; SoilGrids250m (2017); MODIS MCD12Q1 v6.1, 2024; WorldPop 2020; HydroRIVERS v1.0
+(vector, passed straight to derivation).}
+\label{fig:A_prep}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig05.jpg}
+\caption{Scoring functions, one panel per criterion, over grey histograms of each variable's
+in-district frequency (square-root scale for the two categorical panels, so Loam at 0.38\%
+stays visible). (a) Slope ramp through the anchors of Table~\ref{tab:scoring}, reaching
+0.08 at 25$^\circ$ and a 0.05 floor beyond. (b) Rainfall: floor plus $(1-\text{floor})$
+times the within-district percentile, floor 0.20. (c) Drainage ramp; the district maximum is
+about 0.85~km/km$^2$, so 1.00 is not reached. (f) Settlement: 0.05 inside a settlement, 0.97
+at 1~km, 1.00 at 3~km, 0.97 at 5~km, then linear to a 0.10 floor. Land-cover abbreviations:
+DBF deciduous broadleaf forest, MixF mixed forest, OShr open shrubland, WSav woody savanna,
+Sav savanna, Grass grassland, Wetl wetland, Crop cropland, Urban built-up, CrNat cropland
+mosaic. Scoring Loam at 1.00 is the most consequential scoring choice, because the head of
+the shortlist sits on Loam.}
+\label{fig:A_scoring}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig08.jpg}
+\caption{Composite distributions under step classes and interpolated ramps at the top of
+the scale (0.85--1.00); below 0.85 they are near-identical. Step classes are a
+reconstruction from the recorded breaks. (a) Both schemes on the corrected legend; (b) both
+on the superseded legend in use when steps were live. The plateau of 973 cells tied at
+exactly 1.000 appears only with steps on the superseded legend (hatched, a subset of the
+0.99--1.00 bin); on the same legend the ramps tie none, and on the corrected legend steps
+tie one. The 973 cells are a historical reconstruction, not a current result.}
+\label{fig:A_step}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig02.jpg}
+\caption{Normalisation compared on slope (top) and land cover (bottom). The project moved
+from min--max rescaling to step classes and then to the ramps and lookups in use; this
+figure compares the first with the current scheme (steps against ramps is
+Fig.~\ref{fig:A_step}). Min--max slope scores have an interquartile range of 0.0125
+against 0.0350 under the ramp, 2.8 times narrower; the ramp still leaves 86.0\% of cells
+above 0.90, down from 95.8\%. Under min--max land cover follows the class code, so water
+(IGBP 17) scores best and deciduous broadleaf forest (4) worst; the lookup follows class
+meaning and inverts the order. Panel (d) places classes at their code values, since code
+spacing is what min--max acts on.}
+\label{fig:A_norm}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig09.jpg}
+\caption{The 25 candidate sites across the six normalised criterion scores, top five in
+black. Axes are ordered by weighted spread: soil 0.027, rainfall 0.023, drainage 0.010,
+settlement 0.009, slope 0.004, land cover 0.002. Settlement has the widest raw spread but a
+weight of 0.040; land cover is flat, 24 of 25 sites at exactly 1.000. The leading sites sit
+on Loam, 0.38\% of the district (42.9~km$^2$), near the resolution of SoilGrids.}
+\label{fig:A_parallel}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig13.jpg}
+\caption{AHP weighting throughout, so only the aggregation rule varies. (a) Empirical
+cumulative distributions of the WLC score (solid) and TOPSIS coefficient (dashed): 93.56\%
+and 94.35\% of the district lie at or below 0.85, and 41.08\% and 50.11\% at or below 0.65.
+(b) Class movement, band width proportional to area: Medium to Low 1{,}146.4~km$^2$, High
+to Medium 146.4, Low to Medium 116.2, Medium to High 55.6; no cell crosses two classes.
+Shares are area-weighted; cell counts would understate Low by about 0.05~pp.}
+\label{fig:A_ecdf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig14.jpg}
+\caption{(a) Difference between baseline and TOPSIS surfaces in within-district percentile
+rank, which removes the level offset between the two scales; clipped at the 99th
+percentile of the absolute difference (19.8 points). (b) Share of each distance band's area
+that changes class, against the district-wide 12.8\%. The rate falls towards the boundary,
+from 17.5\% beyond 20~km to 6.5\% within 2~km, which rules out an edge artefact from rim
+filling; the gradient is geographic, since the boundary-heavy south-west is Low under both
+rules.}
+\label{fig:A_diff}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig21.jpg}
+\caption{Ranking against cutoff, AHP throughout. Matched cutoffs are the TOPSIS quantiles
+(0.5998, 0.8452) that reproduce the WLC split of 41.08 / 52.48 / 6.44. (a) A partition of
+cells: 6.46~pp (737~km$^2$) change class under both schemes, 6.38~pp (728~km$^2$) only under
+fixed cutoffs and 3.45~pp (393~km$^2$) only under matched cutoffs; 50.3\% of fixed-cutoff
+changes also change when matched. Segment and bracket values are rounded independently.
+(b) Removing the 9.027~pp Low shift takes a 0.0502 move of the lower cutoff and removing the
+$-0.795$~pp High shift 0.0048, a ratio of 10.6. Spearman $\rho=0.964$; shortlist retention
+5/10 and 18/25.}
+\label{fig:A_partition}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig22.jpg}
+\caption{Stability against suitability: cell counts (log scale) by baseline score and by
+how many of the four combinations class the cell High. Above 0.889 every cell is High under
+all four, no cell below 0.851 is, and below 0.817 none is High under any. Bins are 0.0075
+wide with an edge at 0.85. Of the 25 sites, 22 are unanimous; the others are ranks 23, 24
+and 25 (0.8592, 0.8584, 0.8536). This cell-level agreement differs from the site-level
+consensus of Table~\ref{tab:cons}.}
+\label{fig:A_stability}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{fig19.jpg}
+\caption{Correlation between the six scored criteria, Spearman $\rho$ above the diagonal
+and Pearson $r$ below. The strongest pair is rainfall and soil ($r=0.45$, $\rho=0.44$).
+Rank statistics need care for two reasons: ties (soil puts 78\% of cells on one score,
+land cover 66\%) and concentration (86.0\% of slope cells score above 0.90). Slope against
+land cover diverges most, $\rho=0.34$ against $r=0.06$.}
+\label{fig:A_corr}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{fig20.jpg}
+\caption{From model to field. This study covers GIS-MCDA and consensus screening (15 sites
+picked by all four methods, each method's 25-site shortlist matched within 2~km;
+528.5~km$^2$ High under all four). Field reconnaissance, hydrological survey, soil and
+percolation testing, land and cost, design and final siting are not done here. Consensus
+is agreement between methods, not correctness, and differs from the 22 of 25 unanimous
+cells of Fig.~\ref{fig:A_stability}.}
+\label{fig:A_field}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_val_scores.jpg}
+\caption{Score distributions at the 3{,}119 water works and the 10{,}000 background cells,
+one panel per method, with the 0.65 and 0.85 breakpoints. The TOPSIS axis is the closeness
+coefficient, a different quantity from the WLC score.}
+\label{fig:A_valscores}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_hydrology.jpg}
+\caption{Derived hydrological surfaces. (a) Drainage density, ramp stretched to its
+2nd--98th percentile. (b) Curve Number in seven classes, each with runoff depth $Q$,
+coefficient $C$ and area for the 100~mm storm; $Q$ and $C$ are fixed functions of CN, so
+they share the panel. CN~89 covers 62.6\% of the district (70~mm of 100~mm runs off); mean
+CN 85.97, $Q$ 63.65~mm, $C$ 0.637.}
+\label{fig:A_hydro}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig04_boxes.jpg}
+\caption{The earlier two-stage box diagram of the architecture, kept for reference; the
+illustrated framework of Fig.~\ref{fig:framework} replaces it in the main text.}
+\label{fig:A_boxes}
+\end{figure}
+
+%-----------------------------------------------------------------------
+\clearpage
+\renewcommand{\thetable}{B\arabic{table}}
+\setcounter{table}{0}
+\section*{Annexure B: Supplementary tables and protocol details}
+\addcontentsline{toc}{section}{Annexure B}
+
+\subsection*{B.1 Presence set}
+
+\begin{table}[H]
+\centering
+\caption{Filter ledger for the MGNREGA presence set.}
+\label{tab:B_ledger}
+\small
+\begin{tabular}{rL{9.6cm}rr}
+\toprule
+\textbf{\#} & \textbf{Rule} & \textbf{Remaining} & \textbf{Removed} \\
+\midrule
+1 & Raw records, both stages, 15 blocks & 82{,}289 & -- \\
+2 & Missing or zero coordinates & 82{,}289 & 0 \\
+3 & Outside the GADM district boundary & 81{,}650 & 639 \\
+4 & Work status = completed (no status field; stages 0 and 3 are both completed or existing assets) & 81{,}650 & 0 \\
+5 & Water category segments WC and WH only & 8{,}243 & 73{,}407 \\
+6 & Exact duplicate coordinates & 8{,}222 & 21 \\
+7 & Within one cell of a kept point (earliest geotag kept) & 3{,}135 & 5{,}087 \\
+8 & On a nodata cell of the baseline surface & 3{,}135 & 0 \\
+9 & Photo-audited and not a harvesting structure (strict rule) & 3{,}119 & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Retained works span financial years 2006--07 to 2024--25 where the photo path records one
+(1{,}715 of 3{,}119) and geotag years 2016--2026. By block: Chimur 435, Nagbhir 351,
+Brahmapuri 342, Mul 291, Sindewahi 280, Pombhurna 221, Saoli 217, Gondpipri 204, Jiwati 178,
+Warora 145, Bhadravati 142, Rajura 124, Chandrapur 70, Korpana 66 and Ballarpur 53. The
+work-code segment is the only category field. Of the in-district records, WC (5{,}234) and
+WH (3{,}009) were kept; IF (42{,}213), RS (13{,}424), DP (7{,}915), RC (5{,}210), LD
+(2{,}672), FP (761) and smaller or malformed codes were excluded. Departures from the
+validation plan: no asset-type field exists, so structure types could not be selected; no
+work-status field exists; and block lines on Fig.~\ref{fig:valmap} come from Census 2011
+talukas.
+
+\subsection*{B.2 Photo audit}
+
+Labels were fixed in advance: storage, recharge, well, catchment, other and unclear.
+Percolation tanks, and check dams with a visible wall, count as storage; gully plugs as
+catchment; a signboard without a visible structure as unclear. Storage and recharge are
+positives, and unclear photos leave the denominator. A segment enters the positive set if at
+least 50\% of its decided photos are positive and the lower bound of the 95\% Wilson
+interval is at least 30\%. Agreement is Cohen's $\kappa$ on the raw sheets; a value below
+0.6 is reported as it stands, without relabelling. Where labellers disagree, the strict
+rule makes the photo not positive; a lenient rule, positive if either labeller said so, is
+the sensitivity check.
+
+\subsection*{B.3 Agreement results in full}
+
+\begin{table}[H]
+\centering
+\caption{ROC AUC [95\% CI], PR AUC and Boyce index for all 20 surfaces.}
+\label{tab:B_auc}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Scenario} & \textbf{Method} & \textbf{ROC AUC [95\% CI]} & \textbf{PR AUC} & \textbf{Boyce} \\
+\midrule
+Baseline (rainfall-led) & AHP + WLC & 0.661 [0.650, 0.672] & 0.360 & 0.836 \\
+ & AHP + TOPSIS & 0.629 [0.618, 0.640] & 0.331 & 0.873 \\
+ & Fuzzy + WLC & 0.663 [0.652, 0.674] & 0.362 & 0.837 \\
+ & Fuzzy + TOPSIS & 0.631 [0.620, 0.642] & 0.334 & 0.881 \\
+Maximise recharge & AHP + WLC & 0.691 [0.680, 0.701] & 0.388 & 0.832 \\
+ & AHP + TOPSIS & 0.673 [0.662, 0.684] & 0.374 & 0.910 \\
+ & Fuzzy + WLC & 0.691 [0.681, 0.702] & 0.388 & 0.833 \\
+ & Fuzzy + TOPSIS & 0.674 [0.663, 0.685] & 0.375 & 0.909 \\
+Community-focused & AHP + WLC & 0.668 [0.658, 0.679] & 0.365 & 0.989 \\
+ & AHP + TOPSIS & 0.659 [0.648, 0.670] & 0.363 & 0.971 \\
+ & Fuzzy + WLC & 0.669 [0.659, 0.680] & 0.365 & 0.991 \\
+ & Fuzzy + TOPSIS & 0.660 [0.649, 0.671] & 0.364 & 0.973 \\
+Low-earthwork siting & AHP + WLC & 0.691 [0.681, 0.701] & 0.381 & 0.932 \\
+ & AHP + TOPSIS & 0.678 [0.667, 0.688] & 0.381 & 0.956 \\
+ & Fuzzy + WLC & 0.690 [0.680, 0.700] & 0.381 & 0.933 \\
+ & Fuzzy + TOPSIS & 0.676 [0.665, 0.686] & 0.380 & 0.967 \\
+Fertile farmland & AHP + WLC & 0.710 [0.700, 0.720] & 0.397 & 0.979 \\
+ & AHP + TOPSIS & 0.715 [0.705, 0.725] & 0.407 & 0.945 \\
+ & Fuzzy + WLC & 0.709 [0.699, 0.719] & 0.397 & 0.974 \\
+ & Fuzzy + TOPSIS & 0.713 [0.703, 0.724] & 0.407 & 0.946 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Robustness checks, baseline scenario.}
+\label{tab:B_robust}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Check} & \textbf{AHP + WLC} & \textbf{AHP + TOPSIS} & \textbf{Fuzzy + WLC} & \textbf{Fuzzy + TOPSIS} \\
+\midrule
+All works (3{,}119) & 0.661 & 0.629 & 0.663 & 0.631 \\
+Thinned to 1~km (2{,}563) & 0.654 & 0.624 & 0.656 & 0.625 \\
+Settlement criterion removed & 0.657 & 0.628 & 0.659 & 0.630 \\
+Within cropland only & 0.670 & 0.670 & 0.670 & 0.670 \\
+\midrule
+\multicolumn{5}{p{15.2cm}}{Pairwise differences (paired bootstrap, DeLong $p$):
+WLC $-$ TOPSIS $+0.032$ [0.029, 0.034], $p=1.1\times10^{-110}$ (AHP);} \\
+\multicolumn{5}{p{15.2cm}}{\quad AHP $-$ Fuzzy $-0.002$ [$-0.002$, $-0.002$], $p=2.9\times10^{-67}$ (WLC).} \\
+\multicolumn{5}{p{15.2cm}}{Single criteria: land cover 0.644, rainfall 0.606, slope 0.578, drainage 0.563, soil 0.557, settlement 0.539.} \\
+\multicolumn{5}{p{15.2cm}}{CGWB proposed sites (AHP + WLC): all 0.362 [0.341, 0.382]; check dams 0.364; tanks 0.386; shafts 0.337.} \\
+\multicolumn{5}{p{15.2cm}}{Negative control (baseline cells permuted): 0.496.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{B.4 Candidate sites and parameters}
+
+\begin{table}[H]
+\centering
+\caption{Top five sites under each method variant, with the raw values behind each score.
+EPSG:4326; drainage density in km/km$^2$. All twenty rows are cropland.}
+\label{tab:B_top5}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrlrr}
+\toprule
+\textbf{Rank} & \textbf{Lon} & \textbf{Lat} & \textbf{Score} & \textbf{Slope} & \textbf{Soil} & \textbf{Drainage} & \textbf{Settlement} \\
+\midrule
+\multicolumn{8}{l}{\emph{AHP + WLC (baseline)}} \\
+1 & 79.6825 & 20.3645 & 0.957 & 1.07$^\circ$ & Loam & 0.44 & 7.2~km \\
+2 & 79.6712 & 20.3023 & 0.932 & 0.70$^\circ$ & Loam & 0.27 & 0.6~km \\
+3 & 79.9653 & 20.0423 & 0.931 & 0.42$^\circ$ & Loam & 0.30 & 5.0~km \\
+4 & 79.4336 & 20.5086 & 0.926 & 0.82$^\circ$ & Sandy Clay Loam & 0.36 & 3.6~km \\
+5 & 79.5948 & 20.3786 & 0.926 & 0.73$^\circ$ & Loam & 0.40 & 8.6~km \\
+\multicolumn{8}{l}{\emph{AHP + TOPSIS}} \\
+1 & 79.6825 & 20.3645 & 0.958 & 1.07$^\circ$ & Loam & 0.44 & 7.2~km \\
+2 & 79.6712 & 20.3023 & 0.929 & 0.70$^\circ$ & Loam & 0.27 & 0.6~km \\
+3 & 79.4336 & 20.5086 & 0.925 & 0.82$^\circ$ & Sandy Clay Loam & 0.36 & 3.6~km \\
+4 & 79.9030 & 20.1780 & 0.924 & 1.24$^\circ$ & Sandy Clay Loam & 0.40 & 6.2~km \\
+5 & 79.4619 & 20.3956 & 0.920 & 1.09$^\circ$ & Sandy Clay Loam & 0.71 & 8.5~km \\
+\multicolumn{8}{l}{\emph{Fuzzy-AHP + WLC}} \\
+1 & 79.6825 & 20.3645 & 0.956 & 1.07$^\circ$ & Loam & 0.44 & 7.2~km \\
+2 & 79.9653 & 20.0423 & 0.931 & 0.42$^\circ$ & Loam & 0.30 & 5.0~km \\
+3 & 79.6712 & 20.3023 & 0.931 & 0.70$^\circ$ & Loam & 0.27 & 0.6~km \\
+4 & 79.5948 & 20.3786 & 0.926 & 0.73$^\circ$ & Loam & 0.40 & 8.6~km \\
+5 & 79.4336 & 20.5086 & 0.925 & 0.82$^\circ$ & Sandy Clay Loam & 0.36 & 3.6~km \\
+\multicolumn{8}{l}{\emph{Fuzzy-AHP + TOPSIS}} \\
+1 & 79.6825 & 20.3645 & 0.958 & 1.07$^\circ$ & Loam & 0.44 & 7.2~km \\
+2 & 79.6712 & 20.3023 & 0.926 & 0.70$^\circ$ & Loam & 0.27 & 0.6~km \\
+3 & 79.4336 & 20.5086 & 0.922 & 0.82$^\circ$ & Sandy Clay Loam & 0.36 & 3.6~km \\
+4 & 79.9030 & 20.1780 & 0.922 & 1.24$^\circ$ & Sandy Clay Loam & 0.40 & 6.2~km \\
+5 & 79.4619 & 20.3956 & 0.918 & 1.09$^\circ$ & Sandy Clay Loam & 0.71 & 8.5~km \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Fixed parameters of the analysis.}
+\label{tab:B_params}
+\small
+\begin{tabular}{L{6.2cm} L{8.6cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Analysis grid & 450 rows $\times$ 422 columns; cell $\approx$0.30~km E--W $\times$ 0.31~km N--S \\
+Class breakpoints & Low $\le0.65<$ Medium $\le0.85<$ High \\
+Coverage gate & Criteria present carry $\ge$80\% of total weight (Eq.~\ref{eq:gate}) \\
+Rainfall floor & $f=0.20$ (Eq.~\ref{eq:rain}); CHIRPS NoData guard at $\le-100$ \\
+Drainage kernel & Circular, 2.5~km radius \\
+Settlement threshold & 400 persons/km$^2$ \\
+Candidate extraction & $5\times5$ tiles; 25 sites; minimum separation 5~km; tie-break coefficient $10^{-3}$ \\
+Consensus match radius & 2.0~km \\
+Perturbation & $\pm$20\% one-way; top-10 retention \\
+Design storm & $P=100$~mm, AMC~II, $I_a=0.2S$ \\
+Agreement test & 10{,}000 background cells; 2{,}000 bootstraps; seed 42; Boyce window 1/10 of score range \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
