@@ -9,6 +9,16 @@ Earlier history, reconstructed before this file existed, is in
 
 ---
 
+## 2026-12-07 — MGNREGA pull_log.json rebuilt from PROVENANCE.md
+
+- **Lost:** the git-ignored `data/raw/mgnrega/pull_log.json`, which
+  `tools/validate_mgnrega.py` reads, went with the wiped SSD in Dec 2026.
+- **Rebuilt:** new `tools/rebuild_pull_log.py` parses the tracked
+  `data/raw/mgnrega/PROVENANCE.md` and regenerates the log: 32 requests, stage 0 = 38,815
+  rows, stage 3 = 43,474 rows, both matching PROVENANCE. Every entry is marked
+  `"reconstructed": true` and has `attempt` 1, since the pull report said every request
+  succeeded first time. The generated file stays git-ignored.
+
 ## 2026-12-06 — Input rasters restored from tracked grid copies
 
 - **Lost:** the laptop SSD was wiped in Dec 2026, and with it the five git-ignored input
