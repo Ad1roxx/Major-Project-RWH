@@ -202,7 +202,7 @@ does not need to match — but each file must carry a valid CRS.
 
 | Criterion | AHP weight | Scoring method |
 |---|---|---|
-| Rainfall | 0.428 | Benefit — continuous percentile rank (mean annual, 1,184–1,713 mm) |
+| Rainfall | 0.428 | Benefit — continuous percentile rank (mean annual, 1,189–1,714 mm, analysis-grid values) |
 | Slope | 0.225 | Cost — interpolated ramp in degrees |
 | Soil texture | 0.154 | Categorical — explicit texture-class lookup |
 | Drainage density | 0.093 | Benefit — km/km² on a 2.5 km moving window, interpolated ramp |
@@ -221,11 +221,11 @@ Analysing 11,412 km² of Chandrapur (99.7% of the district's official
 
 | Class | Share | Area |
 |---|---|---|
-| High (≥ 0.85) | 18.5% | 2,107 km² |
-| Medium (0.65–0.85) | 54.8% | 6,254 km² |
-| Low (< 0.65) | 26.7% | 3,051 km² |
+| High (> 0.85) | 6.44% | 735.0 km² |
+| Medium (0.65 < score ≤ 0.85) | 52.48% | 5,988.7 km² |
+| Low (≤ 0.65) | 41.08% | 4,688.7 km² |
 
-A full run takes about 1.6 s.
+Class rule: Low ≤ 0.65 < Medium ≤ 0.85 < High. A full run takes about 1.1–1.3 s (measured 18 Nov 2026).
 
 ---
 
@@ -237,13 +237,14 @@ is in [TODO.md](TODO.md).
 **Sprint 2 — decision-support features** ✅ done
 - [x] Export ranked sites (CSV / GeoJSON), suitability raster (GeoTIFF), map (PNG)
 - [x] Editable AHP pairwise matrix in the sidebar with live CR recomputation
-- [x] Scenario presets — 4 weightings, all CR < 0.10
-- [x] One-way sensitivity analysis: ±20% retains 90% of the top-10 on average
+- [x] Scenario presets — 5 weighting scenarios, all CR < 0.10
+- [x] One-way sensitivity analysis: ±20% weight changes keep 87.5% of the top 10 on average
 
 **Sprint 3 — methods and validation**
 - [x] Four algorithms: AHP/Fuzzy-AHP × WLC/TOPSIS, with a comparison panel
-- [ ] Validate against known RWH structures; compute AUC — ⚠ blocked on
-      `data/rwh_structures.geojson`, which does not exist yet
+- [x] Agreement test against recorded works done — AUC 0.661, a lower bound on
+      agreement with recorded works, not accuracy (`data/rwh_structures.geojson`
+      for verified structures still does not exist)
 
 **Sprint 4 — multiple scoring engines, including a learned model**
 - [ ] Pluggable engines: WLC, AHP-TOPSIS, Fuzzy-AHP, and an ML classifier

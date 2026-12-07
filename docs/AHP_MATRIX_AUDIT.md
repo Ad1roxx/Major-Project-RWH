@@ -1,3 +1,5 @@
+> **Note (7 Dec 2026):** The 18.51 % and 18.75 % ± 2.24 figures in this document predate the 2 Oct 2026 soil-legend fix. The re-run gives a High share of 6.44 % and a random-matrix mean of 6.51 % (SD 1.56, range 3.24–10.85).
+
 # AHP Comparison Matrix — Retrospective Audit
 
 **Audit conducted: 23 September 2026.**

@@ -10,12 +10,9 @@ Completed work is recorded in CHANGELOG.md, not here.
 
 ## A. Before the report / final submission
 
-> **Current focus (from 4 Oct 2026): real-world validation — A1b below.**
-> The paper items in A0 are parked until then. The validation results will add
-> a new results section and change the paper's Limitations and Conclusion, so
-> it is cheaper to edit the manuscript once, after validation.
+> **Superseded:** A0 and A1b below are superseded by the finished paper.
 
-### A0. Paper — parked until validation is done
+### A0. ~~Paper — parked until validation is done~~ — superseded by the finished paper
 
 All the detail is in [docs/PAPER_REVISIONS.md](docs/PAPER_REVISIONS.md) (an
 edit list for draft v3, section by section) and the 4 October 2026 CHANGELOG
@@ -90,7 +87,7 @@ with the suitability map and area statistics.
 `lulc.tif` removes the remaining rim gap-fill (2.17% / 2.03% / 1.05% / 0.11%),
 but those criteria read only the pixel under them, so accuracy is unaffected.
 
-### A1b. Digitise known RWH structures — *the highest-leverage task* · **CURRENT FOCUS**
+### A1b. ~~Digitise known RWH structures~~ — superseded by the finished paper
 
 **Blocks:** AUC validation (Sprint 3) **and** all of Sprint 4 (classifier). One
 file unblocks both. Do this in the same QGIS session as A1 above.
@@ -519,10 +516,10 @@ tasks above. None of these are blocked.
       still work; the warnings clutter every run. Left alone during two bug
       fixes to avoid touching map rendering — worth a dedicated pass with
       `tools/smoke_test.py` as the guard.
-- [ ] **Fixed mm rainfall bands as a comparison** (see D2 below). Doable now —
-      the unit is confirmed. Would show whether a transferable absolute-band
-      scoring changes the result versus the current within-district percentile
-      rank, which speaks to the "region-specific models" gap.
+- [x] **Fixed mm rainfall bands as a comparison** — done (paper Table 12).
+      (see D2 below). Doable now — the unit is confirmed. Would show whether a
+      transferable absolute-band scoring changes the result versus the current
+      within-district percentile rank, which speaks to the "region-specific models" gap.
 - [ ] **Consolidate the seven `docs/archive/AHP_*.md` files** into `docs/METHODOLOGY.md`
       (also listed under Housekeeping). Check for anything worth keeping first.
 - [ ] **Monthly SCS-CN runoff mode** in `derived_maps.py` (~30 lines) — only
@@ -533,8 +530,9 @@ tasks above. None of these are blocked.
 
 ## E. Housekeeping
 
-- [ ] **`git init`.** `.gitignore` is already in place and correct. Do this soon
-      — commit history is what makes the project credible on a CV.
+- [x] **`git init`** — done (git in use since 3 Oct 2026). `.gitignore` is
+      already in place and correct. Do this soon — commit history is what makes
+      the project credible on a CV.
 - [x] ~~Delete the broken inner venv~~ — **rebuilt 4 Aug 2026.**
       `rwh_gis_assistant/venv` had missing compiled extensions across seven
       packages (rasterio, pillow, pandas, shapely, pyproj, fiona, and geopandas
