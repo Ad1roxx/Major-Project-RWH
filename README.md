@@ -62,8 +62,7 @@ reclassification tables; the two are combined by Weighted Linear Combination.
 ├── README.md              ← This file
 ├── RUNBOOK.md             ← Every command, with troubleshooting
 ├── CHANGELOG.md           ← Dated record of changes
-├── TODO.md                ← Backlog
-└── CLAUDE.md              ← Conventions and current state, for AI sessions
+└── TODO.md                ← Backlog
 ```
 
 ### Getting the data
