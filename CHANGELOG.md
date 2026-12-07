@@ -9,6 +9,22 @@ Earlier history, reconstructed before this file existed, is in
 
 ---
 
+## 2026-12-07 — Align README, TODO and AHP audit note with the final paper
+
+- **`README.md`:** updated the Current result table (High 6.44%, 735.0 km²; Medium 52.48%,
+  5,988.7 km²; Low 41.08%, 4,688.7 km²; run time about 1.1–1.3 s measured 18 Nov 2026),
+  the class rule (`Low ≤ 0.65 < Medium ≤ 0.85 < High`), the rainfall criteria range
+  (1,189–1,714 mm, analysis-grid values) and the Roadmap (5 weighting scenarios, ±20%
+  sensitivity keeping 87.5% of the top 10 on average, and the MGNREGA agreement test ticked
+  with AUC 0.661 as a lower bound on agreement, not accuracy).
+- **`TODO.md`:** marked A0 and A1b as superseded by the finished paper, D5 "Fixed mm
+  rainfall bands" as done (paper Table 12), and `git init` as done (git in use since
+  3 Oct 2026).
+- **`docs/AHP_MATRIX_AUDIT.md`:** added a dated note (7 Dec 2026) at the top recording
+  that the 18.51% and 18.75% ± 2.24 figures predate the 2 Oct 2026 soil-legend fix and
+  that the re-run gives a High share of 6.44% and a random-matrix mean of 6.51% (SD 1.56,
+  range 3.24–10.85).
+
 ## 2026-12-07 — validate_mgnrega.py runs without the photo-audit files
 
 - **Lost:** `reports/photo_audit/` (blind key and the two returned label sheets) went with
