@@ -2,14 +2,14 @@
 
 Every command in the project, what it does, what it writes, and how long it
 takes. All commands run **from the repo root** (the folder containing `app.py`;
-on the current machine `C:\dev\major-project-rwh`).
+on the current machine `$env:USERPROFILE\Documents\rwh-project\major-project-rwh`).
 
 ---
 
 ## Quick start (machine already set up)
 
 ```powershell
-cd C:\dev\major-project-rwh
+cd $env:USERPROFILE\Documents\rwh-project\major-project-rwh
 venv\Scripts\Activate.ps1
 streamlit run app.py
 ```
@@ -33,8 +33,8 @@ no admin rights are needed. Run once, in a normal (not administrator) PowerShell
 
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned     # lets venv activation run
-git clone https://github.com/Ad1roxx/Major-Project-RWH.git C:\dev\major-project-rwh
-cd C:\dev\major-project-rwh
+git clone https://github.com/Ad1roxx/Major-Project-RWH.git $env:USERPROFILE\Documents\rwh-project\major-project-rwh
+cd $env:USERPROFILE\Documents\rwh-project\major-project-rwh
 py -3.11 -m venv venv
 venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip

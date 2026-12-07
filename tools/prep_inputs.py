@@ -65,8 +65,8 @@ sys.path.insert(0, ROOT)
 UTM = CRS.from_epsg(32644)
 WGS = CRS.from_epsg(4326)
 
-SRC = r"C:\dev\rwh-sources"
-DEFAULT_DEM = "/vsizip/C:/dev/rwh-sources/hydrosheds/as_con_3s.zip/as_con_3s.tif"
+SRC = os.path.join(os.path.expanduser("~"), "Documents", "rwh-project", "rwh-sources")
+DEFAULT_DEM = "/vsizip/" + os.path.join(SRC, "hydrosheds", "as_con_3s.zip").replace(chr(92), "/") + "/as_con_3s.tif"
 
 # Target cell sizes (x, y) in metres, from the original rasters.
 CELL = {
