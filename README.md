@@ -52,13 +52,11 @@ reclassification tables; the two are combined by Weighted Linear Combination.
 │   ├── VALIDATION_PROTOCOL.md     ← How to validate, and how not to
 │   ├── PAPER_GUIDE.md             ← Plan and verified figures for the paper
 │   ├── PAPER_DATA_HANDOFF.md      ← Numbers handed to the paper draft
-│   ├── RESEARCH_CONTEXT.md        ← Full audited context, fact-vs-inference tagged
 │   ├── FIGURE_SPECS.md            ← The five figures built outside this repo
 │   ├── FIGURE_REVIEW_PROTOCOL.md  ← How the figures are reviewed; settled decisions
 │   ├── presentation/      ← Deck, speaker notes, full project documentation
 │   └── archive/           ← Superseded documents. Do not cite — see its README
 │
-├── START_HERE.md          ← Read first if you are new to this repo
 ├── README.md              ← This file
 ├── RUNBOOK.md             ← Every command, with troubleshooting
 ├── CHANGELOG.md           ← Dated record of changes
@@ -68,8 +66,8 @@ reclassification tables; the two are combined by Weighted Linear Combination.
 ### Getting the data
 
 **The repository does not contain the source rasters.** They are roughly 297 MB
-and all freely available; `docs/METHODOLOGY.md` and `docs/RESEARCH_CONTEXT.md`
-name the exact product and version for each:
+and all freely available; `docs/METHODOLOGY.md` names the exact product and
+version for each:
 
 | Layer | Source |
 |---|---|
