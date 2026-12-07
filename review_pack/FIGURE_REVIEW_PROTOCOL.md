@@ -395,7 +395,6 @@ Four things that will waste an hour if you don't know them.
 |---|---|
 | Every value plotted, by figure | `python tools/make_figures.py` prints them |
 | Every number cited in the paper, by section | `python tools/paper_figures.py` |
-| Audited context for the paper, fact-vs-inference tagged | `docs/RESEARCH_CONTEXT.md` |
 | Dated record of what changed and why | `CHANGELOG.md` — the 2026-10-03 entries cover all six review rounds |
 
 **`CHANGELOG.md` is the real history.** If you need to know why something is

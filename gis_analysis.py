@@ -429,8 +429,8 @@ def _area_statistics(classified: np.ndarray, transform, shape) -> dict:
 def class_share_pct(result: dict, klass: str) -> float:
     """The single source of truth for "x% of the district is <class>".
 
-    Full precision, area-weighted. Figures, tables, captions and
-    `docs/RESEARCH_CONTEXT.md` all read shares through this, so they cannot
+    Full precision, area-weighted. Figures, tables and captions all read
+    shares through this, so they cannot
     report different numbers for the same surface. `tools/smoke_test.py`
     asserts the agreement.
     """
