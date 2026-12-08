@@ -1,6 +1,6 @@
 # Photo labelling protocol: re-audit (December 2026)
 
-> Fixed on **2026-12-08, before anyone has seen a re-audit photo.** Sections 1–7 are not
+> Fixed on **2026-12-08, before anyone has seen a re-audit photo.** Sections 1–6 are not
 > edited after labelling starts. Any later change goes under "Deviations" at the
 > bottom, with the date and the reason.
 
@@ -30,33 +30,70 @@ not. They are not tuned toward the first audit's numbers.
 - Photos are re-encoded so they carry no GPS or time metadata. IDs `R001`–`R240` are random.
   The viewer shows them in a different random order.
 
-## 3. Labels (unchanged from the first audit)
+## 3. Labels
 
 Allowed labels: `storage`, `recharge`, `well`, `catchment`, `other`, `unclear`.
 
-| Label | Definition |
-|---|---|
-| storage | A structure built to hold surface water: an open water body, or an embankment, wall or dam that impounds water. Dry is fine if the structure is clearly there |
-| recharge | A structure built mainly to put water into the ground, without a visible open body of water |
-| well | A structure for taking water out of the ground |
-| catchment | Treatment of land or slopes to slow runoff and hold soil, with no storage or recharge structure in view |
-| other | Clearly not a water work (house, road, building, cattle shed, toilet, plantation, any non-water asset) |
-| unclear | Can't be decided from the photo |
+The six labels and their meaning are the same as in the first audit. In the first audit,
+labellers found the boundaries between labels hard to apply, especially `catchment` vs
+`storage` and `catchment` vs `other`. So the definitions below were made more precise
+**before any re-audit photo was seen**. They add visual cues, a fixed decision order and
+tie-breakers. They don't change which labels count as positive (§4).
 
-## 4. Edge cases (unchanged)
+### 3.1 Decision order
+
+Go down the list and stop at the **first** "yes". Label what the photo **shows**, not what
+the work was meant to be.
+
+1. **Can you see the work itself?** Not if the photo is blurred, dark, only people, only a
+   signboard, or a close-up with no surroundings. If not, `unclear`.
+2. **Is there open water held back, or a structure built to hold it** (a basin or a wall or
+   bank across a stream, even if dry)? If yes, `storage`.
+3. **Is there a pit, shaft or trench meant to send rainwater into the ground**, with no basin
+   holding open water, or a structure that feeds runoff into a well or borewell? If yes,
+   `recharge`.
+4. **Is it a structure for drawing water up from the ground** (a well, or a borewell with a
+   handpump or platform)? If yes, `well`.
+5. **Is the land itself shaped to slow runoff or hold soil**, with the treatment spread along
+   a field, slope or gully (bunds, trenches, stone lines, gully plugs, levelling, terraces)?
+   If yes, `catchment`.
+6. **Anything else visible and identifiable:** `other`.
+
+### 3.2 Definitions
+
+| Label | It IS | Look for | It is NOT |
+|---|---|---|---|
+| `storage` | A structure that holds surface water in place | A pond, tank or lake; a **farm pond** (a dug basin, roughly square or rectangular, several metres each way, often with a raised earth rim); a **check dam / stop dam / bandhara** (a masonry, concrete or earthen wall across a stream channel, usually knee height or more and spanning the channel); a **percolation tank**; a desilted tank or pond. Dry is fine if the basin or the wall is clearly visible | A narrow trench (→ `catchment`); a small heap of loose stones across a gully (→ `catchment`); a canal or channel carrying water along (→ `other`) |
+| `recharge` | A structure that sends rainwater into the ground, without holding an open pool | A **recharge pit or shaft** (a small square or round pit, often lined or filled with boulders, gravel or sand); a **recharge trench filled with stones**; a **filter chamber or pipe feeding runoff into a well or borewell**; a percolation pit beside a field | A household **soak pit** for bathroom or handpump wastewater next to a house (→ `other`); an open pond (→ `storage`); an empty contour trench on a slope (→ `catchment`) |
+| `well` | A structure for taking groundwater out | A **dug or open well** (a round or square shaft, often lined, with a parapet wall); a **ring well**; a **borewell or tubewell** with a handpump, motor or concrete platform | A well with a recharge filter or pipe feeding into it (→ `recharge`); an overhead water tank (→ `other`) |
+| `catchment` | Treatment of land or slopes, spread over an area, that slows runoff and holds soil | **Field or contour bunds** (low earth or stone ridges along a field or across a slope); **continuous or staggered contour trenches** (long narrow cuts, under about 1 m wide, in rows along a slope); **gully plugs / loose-boulder structures** (small heaps of loose stones or sandbags across a small gully, below knee height); **stone bunds**; **land levelling or terracing**; plantation **on** visible bunds or trenches | A dam wall spanning a stream channel (→ `storage`); a stone-filled pit (→ `recharge`); plantation with no bunds or trenches visible (→ `other`); a road embankment (→ `other`) |
+| `other` | Clearly not a water-harvesting, recharge or water-drawing work | House (e.g. IAY), cattle or goat shed, toilet, soak pit for household wastewater, vermicompost or NADEP pit, road, culvert, building, roadside or block plantation, irrigation canal or field channel, overhead tank, any non-water asset | Anything that holds, recharges or draws water, or treats a slope (labels above) |
+| `unclear` | The photo can't tell you which label applies | Blurred or dark; only people; only a signboard; a close-up of soil, stones or water with no context; too early in construction to tell; you would be guessing between two labels | A photo that clearly shows one of the works above, even if small or dry |
+
+### 3.3 Tie-breakers for the hard pairs
+
+| If you're unsure between… | Decide by |
+|---|---|
+| `storage` vs `catchment`: **check dam vs gully plug** | A built wall (masonry, concrete or compacted earth) spanning a stream channel, roughly knee height or more → `storage`. A low heap of **loose** stones or sandbags across a small gully → `catchment` |
+| `storage` vs `catchment`: **farm pond vs trench** | A basin several metres long **and** several metres wide → `storage`. A long, narrow cut (under about 1 m wide), usually one of a row along a slope → `catchment` |
+| `storage` vs `recharge`: **percolation tank vs recharge pit** | An open basin that can hold a pool → `storage`. A small pit or shaft filled with stones or gravel, or feeding a well → `recharge` |
+| `recharge` vs `other`: **recharge pit vs soak pit** | Beside a field, stream, road drain or well, collecting rainwater → `recharge`. Beside a house, bathroom, handpump or toilet, taking wastewater → `other` |
+| `catchment` vs `other`: **plantation** | Trees or saplings on visible bunds or trenches → `catchment`. Trees along a road or in a block with no earthwork → `other` |
+| `catchment` vs `other`: **bund vs road** | A low ridge along a field edge or slope contour → `catchment`. A raised road or path → `other` |
+| `well` vs `recharge` | A well alone → `well`. A well with a filter chamber, pipe or channel leading runoff **into** it → `recharge` |
+| Any two labels, still unsure | `unclear`. Write the two candidates in notes, e.g. "storage or catchment" |
+
+### 3.4 Other situations
 
 | Case | Decision |
 |---|---|
-| Percolation tank | storage |
-| Check dam with no water, wall visible | storage |
-| Check dam with no water, wall not clear | unclear |
-| Gully plug / loose-boulder structure | catchment |
-| Only a signboard, no structure visible | unclear |
-| Signboard plus a visible structure | label the structure, write "board" in notes; don't use the board's text |
-| Two structures in one photo | label the main one, note the other |
-| Structure under construction | unclear if too early to tell; otherwise label what it is |
+| Only a signboard, no structure visible | `unclear` |
+| Signboard plus a visible structure | label the structure; don't use the board's text; write "board" in notes |
+| Two structures in one photo | label the main one (the largest, or the one in the centre); note the other |
+| Under construction | label what it will clearly be; `unclear` if it's too early to tell |
+| Dry structure | label it as if it held water; write "dry" in notes |
 
-## 5. Positives and inclusion rule (unchanged)
+## 4. Positives and inclusion rule (unchanged from the first audit)
 
 - `storage` and `recharge` are positive; `well`, `catchment` and `other` are not; `unclear` is
   left out of the denominator.
@@ -64,7 +101,7 @@ Allowed labels: `storage`, `recharge`, `well`, `catchment`, `other`, `unclear`.
   are positive **and** the lower bound of the 95 % Wilson interval is at least **30 %**.
 - IF/IAY is never positive.
 
-## 6. Procedure
+## 5. Procedure
 
 1. The coordinator sends `labeller_A.zip` to labeller A and `labeller_B.zip` to labeller B.
    Neither zip contains the key. The coordinator keeps `coordinator/` and does not label.
@@ -81,10 +118,10 @@ Allowed labels: `storage`, `recharge`, `well`, `catchment`, `other`, `unclear`.
 5. Resolution, as in the first audit: where both agree, that label; both `unclear`, excluded;
    any other disagreement makes the photo **not positive** (strict rule, primary). Lenient rule
    (positive if either labeller said positive) is reported as a sensitivity check.
-6. Only after both sheets are final is the key used, to compute per-segment shares, apply §5,
+6. Only after both sheets are final is the key used, to compute per-segment shares, apply §4,
    build the presence set and rerun the validation.
 
-## 7. Sign-off
+## 6. Sign-off
 
 [ name ], 2026-12-08
 

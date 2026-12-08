@@ -75,53 +75,146 @@ def fetch(url: str) -> bytes | None:
 
 
 VIEW = """<!doctype html><html><head><meta charset="utf-8"><title>Photo labelling</title>
-<style>body{background:#111;color:#eee;font-family:sans-serif;margin:0;text-align:center}
-#id{font-size:42px;font-weight:bold;margin:12px}#img{max-width:96vw;max-height:80vh}
-.nav{margin:10px;font-size:18px}button{font-size:18px;padding:6px 18px;margin:0 8px}</style></head>
-<body><div id="id"></div><img id="img"><div class="nav"><button onclick="go(-1)">&larr; previous</button>
-<span id="pos"></span><button onclick="go(1)">next &rarr;</button></div>
-<div style="color:#999">Arrow keys also work. Type the label for the ID shown above into your sheet.</div>
+<style>body{background:#111;color:#eee;font-family:sans-serif;margin:0;display:flex}
+#main{flex:1;text-align:center}#id{font-size:42px;font-weight:bold;margin:12px}
+#img{max-width:100%;max-height:80vh}.nav{margin:10px;font-size:18px}
+button{font-size:18px;padding:6px 18px;margin:0 8px}
+#guide{width:430px;background:#1d1d1d;padding:12px 16px;font-size:13.5px;line-height:1.35;
+overflow-y:auto;height:100vh;box-sizing:border-box;border-left:1px solid #333}
+#guide h3{margin:10px 0 4px;color:#9cf}#guide b{color:#fd6}#guide li{margin-bottom:4px}
+.hide{display:none}</style></head>
+<body><div id="main"><div id="id"></div><img id="img"><div class="nav">
+<button onclick="go(-1)">&larr; previous</button><span id="pos"></span>
+<button onclick="go(1)">next &rarr;</button></div>
+<div style="color:#999">Arrow keys move. G shows or hides the labelling guide. Type the label for the ID shown above into your sheet.</div></div>
+<div id="guide"><h3>Decision order: stop at the first yes</h3><ol>
+<li>Can't see the work (blurred, dark, only people, only a signboard, close-up with no context)? <b>unclear</b></li>
+<li>Open water held back, or a basin / a wall or bank across a stream built to hold it (even dry)? <b>storage</b></li>
+<li>Pit, shaft or stone-filled trench sending rainwater into the ground, or a filter/pipe feeding runoff into a well? <b>recharge</b></li>
+<li>A well or borewell for drawing water up? <b>well</b></li>
+<li>Land shaped to slow runoff or hold soil, spread along a field, slope or gully (bunds, contour trenches, stone lines, gully plugs, levelling)? <b>catchment</b></li>
+<li>Anything else identifiable: <b>other</b></li></ol>
+<h3>Hard pairs</h3><ul>
+<li><b>Check dam vs gully plug:</b> built wall spanning a stream, about knee height or more = storage; low heap of loose stones/sandbags across a small gully = catchment</li>
+<li><b>Farm pond vs trench:</b> basin several metres long AND wide = storage; long narrow cut under ~1 m wide, in rows on a slope = catchment</li>
+<li><b>Percolation tank vs recharge pit:</b> open basin = storage; small stone/gravel-filled pit or shaft = recharge</li>
+<li><b>Recharge pit vs soak pit:</b> by a field, stream, drain or well = recharge; by a house, bathroom, handpump or toilet = other</li>
+<li><b>Plantation:</b> on visible bunds/trenches = catchment; along a road or in a block, no earthwork = other</li>
+<li><b>Bund vs road:</b> low ridge along a field edge or contour = catchment; raised road or path = other</li>
+<li><b>Well vs recharge:</b> well alone = well; well with a filter/pipe/channel leading runoff in = recharge</li>
+<li>Still torn between two? <b>unclear</b>, and write both in notes</li></ul>
+<h3>Other situations</h3><ul>
+<li>Signboard + structure: label the structure, ignore the board's text, note "board"</li>
+<li>Two structures: label the main one, note the other</li>
+<li>Dry: label as if it held water, note "dry"</li>
+<li>Under construction: label what it clearly will be; unclear if too early</li></ul></div>
 <script>const order=__ORDER__;let i=0;function show(){const id=order[i];
 document.getElementById('id').textContent=id;document.getElementById('img').src='photos/'+id+'.jpg';
 document.getElementById('pos').textContent=(i+1)+' / '+order.length;}
 function go(d){i=(i+d+order.length)%order.length;show();}
-document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1);});show();</script>
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1);
+if(e.key=='g'||e.key=='G')document.getElementById('guide').classList.toggle('hide');});show();</script>
 </body></html>"""
 
 
 INSTRUCTIONS = """PHOTO LABELLING - labeller __X__
 ================================
 
-1. Open view.html in any browser (works offline). It shows one photo at a time with
-   its ID (R001-R240) in large type. Use the buttons or the arrow keys.
-2. Open labels___X__.csv in Excel, LibreOffice or a text editor. For each ID, type ONE
-   label in the "label" column, in lower case, exactly as written:
-
-     storage    a structure built to hold surface water: open water, or an embankment,
-                wall or dam that impounds water (dry is fine if the structure is clear)
-     recharge   a structure built mainly to put water into the ground, no open water
-     well       a structure for taking water out of the ground
-     catchment  treatment of land or slopes (bunds, trenches, gully plugs, levelling),
-                no storage or recharge structure in view
-     other      clearly not a water work (house, road, building, shed, toilet, plantation)
-     unclear    can't be decided from the photo
-
-   Edge cases: percolation tank = storage. Dry check dam with the wall visible = storage;
-   wall not clear = unclear. Gully plug / loose-boulder structure = catchment. Only a
-   signboard = unclear. Signboard plus a structure: label the structure, don't use the
-   board's text, write "board" in notes. Two structures: label the main one, note the
-   other. Under construction: unclear if too early to tell.
-
-3. Label what the photo SHOWS, not what the work was meant to be. If you can't tell,
-   use "unclear" - don't guess.
-4. Use "notes" for short remarks: dry, board, blurred, two structures, under construction.
-5. The viewer order differs from the sheet order on purpose: always check the ID above
-   the photo. Label every row.
+HOW TO WORK
+1. Open view.html in any browser (works offline). It shows one photo at a time with its
+   ID (R001-R240) in large type. Arrow keys move; G shows or hides the labelling guide.
+2. Open labels___X__.csv in Excel, LibreOffice or a text editor. For each ID, type ONE label
+   in the "label" column, in lower case, exactly as written:
+       storage   recharge   well   catchment   other   unclear
+3. Label what the photo SHOWS, not what the work was meant to be. Don't guess: if you
+   can't tell, use "unclear".
+4. Use "notes" for short remarks: dry, board, blurred, two structures, under construction,
+   or the two labels you were torn between (e.g. "storage or catchment").
+5. The viewer order differs from the sheet order on purpose: always check the ID above the
+   photo. Label every row.
 6. Save as CSV (in Excel: "CSV UTF-8"). Don't sort or reorder rows, don't add columns.
 7. Work alone. Don't discuss photos or compare sheets with the other labeller until both
    sheets are handed in. Don't change your sheet after handing it in.
-
 Time: a few seconds per photo, about 20-30 minutes in all.
+
+
+DECISION ORDER - go down the list and stop at the FIRST "yes"
+1. Can you NOT see the work itself? (blurred, dark, only people, only a signboard, a
+   close-up with no surroundings)                                         -> unclear
+2. Is there open water held back, or a structure built to hold it: a basin, or a wall
+   or bank across a stream? (dry is fine if the basin or wall is clear)  -> storage
+3. Is there a pit, shaft or trench meant to send rainwater INTO the ground, with no
+   basin holding open water, or a filter/pipe feeding runoff into a well? -> recharge
+4. Is it a structure for drawing water UP from the ground?               -> well
+5. Is the land itself shaped to slow runoff or hold soil, spread along a field, slope
+   or gully? (bunds, trenches, stone lines, gully plugs, levelling)       -> catchment
+6. Anything else you can identify                                         -> other
+
+
+DEFINITIONS
+
+storage - holds surface water in place
+  Look for: pond, tank or lake; FARM POND (dug basin, roughly square or rectangular,
+  several metres each way, often with a raised earth rim); CHECK DAM / STOP DAM /
+  BANDHARA (masonry, concrete or earthen wall across a stream channel, usually knee
+  height or more, spanning the channel); percolation tank; desilted tank or pond.
+  NOT: a narrow trench (catchment); loose stones across a gully (catchment);
+  a canal or channel carrying water along (other).
+
+recharge - sends rainwater into the ground, without holding an open pool
+  Look for: RECHARGE PIT or SHAFT (small square or round pit, often lined or filled with
+  boulders, gravel or sand); recharge trench FILLED WITH STONES; filter chamber or pipe
+  feeding runoff into a well or borewell; percolation pit beside a field.
+  NOT: household soak pit for bathroom/handpump wastewater next to a house (other);
+  an open pond (storage); an empty contour trench on a slope (catchment).
+
+well - takes groundwater out
+  Look for: dug or open well (round or square shaft, often lined, with a parapet wall);
+  ring well; borewell or tubewell with a handpump, motor or concrete platform.
+  NOT: a well with a recharge filter/pipe feeding into it (recharge); an overhead
+  water tank (other).
+
+catchment - treatment of land or slopes, spread over an area, that slows runoff and holds soil
+  Look for: FIELD or CONTOUR BUNDS (low earth or stone ridges along a field or across a
+  slope); CONTOUR TRENCHES, continuous or staggered (long narrow cuts, under about 1 m
+  wide, in rows along a slope); GULLY PLUGS / LOOSE-BOULDER STRUCTURES (small heaps of
+  loose stones or sandbags across a small gully, below knee height); stone bunds; land
+  levelling or terracing; plantation ON visible bunds or trenches.
+  NOT: a dam wall spanning a stream channel (storage); a stone-filled pit (recharge);
+  plantation with no bunds or trenches visible (other); a road embankment (other).
+
+other - clearly not a water-harvesting, recharge or water-drawing work
+  House (e.g. IAY housing), cattle or goat shed, toilet, soak pit for household
+  wastewater, vermicompost or NADEP pit, road, culvert, building, roadside or block
+  plantation, irrigation canal or field channel, overhead tank, any non-water asset.
+
+unclear - the photo can't tell you which label applies
+  Blurred or dark; only people; only a signboard; a close-up of soil, stones or water with
+  no context; too early in construction to tell; you'd be guessing between two labels.
+  NOT: a photo that clearly shows one of the works above, even if small or dry.
+
+
+TIE-BREAKERS FOR THE HARD PAIRS
+  Check dam vs gully plug   built wall spanning a stream, ~knee height or more = storage;
+                            low heap of LOOSE stones/sandbags across a small gully = catchment
+  Farm pond vs trench       basin several metres long AND wide = storage;
+                            long narrow cut under ~1 m wide, in rows on a slope = catchment
+  Percolation tank vs pit   open basin = storage; small stone/gravel-filled pit = recharge
+  Recharge pit vs soak pit  beside a field, stream, drain or well = recharge;
+                            beside a house, bathroom, handpump or toilet = other
+  Plantation                on visible bunds/trenches = catchment; otherwise = other
+  Bund vs road              low ridge along a field edge or contour = catchment;
+                            raised road or path = other
+  Well vs recharge          well alone = well; well with filter/pipe/channel leading in = recharge
+  Still unsure              unclear, and write both candidates in notes
+
+
+OTHER SITUATIONS
+  Signboard only                    unclear
+  Signboard plus a structure        label the structure; don't use the board's text; note "board"
+  Two structures in one photo       label the main one (largest or central); note the other
+  Under construction                label what it will clearly be; unclear if too early
+  Dry structure                     label as if it held water; note "dry"
 """
 
 
