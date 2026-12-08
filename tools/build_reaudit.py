@@ -21,8 +21,9 @@ Writes (all git-ignored under reports/photo_audit/):
   <out>/coordinator/key.csv          random_id -> record (coordinator only)
   <out>/coordinator/sample.csv       the draw, with replacements
   <out>/coordinator/README.md        what was built and how
-  <out>/labeller_A/, labeller_B/     photos/, view.html, labels_<X>.csv (no key)
-  <out>/labeller_A.zip, labeller_B.zip   the same folders, zipped for sending
+  <out>/RWH_photo_labelling_<X>/   1_READ_ME_FIRST.txt, 2_viewer.html, 3_label_guide.txt,
+                                    labels_<X>.csv, photos/ (no key)
+  <out>/RWH_photo_labelling_<X>.zip   the same folders, zipped for sending
 """
 from __future__ import annotations
 
@@ -115,6 +116,36 @@ function go(d){i=(i+d+order.length)%order.length;show();}
 document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1);
 if(e.key=='g'||e.key=='G')document.getElementById('guide').classList.toggle('hide');});show();</script>
 </body></html>"""
+
+
+README = """PHOTO LABELLING - labeller __X__  (about 30 minutes)
+==================================================
+
+WHAT TO DO
+1. Open 2_viewer.html (double-click; it opens in your browser, no internet needed).
+   It shows one photo at a time with its ID (e.g. R017) in big letters.
+   Arrow keys = next / previous.  G = show / hide the labelling rules on the right.
+2. Open labels___X__.csv in Excel. One row per photo ID: random_id, label, notes.
+3. For each photo, find its ID in the sheet and type ONE word in the "label" column:
+       storage   recharge   well   catchment   other   unclear
+4. "notes" is optional: dry, board, blurred, or e.g. "storage or catchment" if torn.
+5. The viewer order is shuffled on purpose: always match by the ID, not the row.
+   Do all 240 (the counter under the photo shows how far you are).
+6. Save as CSV (Excel: File > Save As > "CSV UTF-8"). Don't sort or reorder rows.
+7. Send back ONLY labels___X__.csv.
+8. Work alone. Don't discuss photos with the other labeller until both sheets are in.
+
+THE LABELS IN ONE LINE EACH (go down the list, stop at the first that fits)
+  unclear    you can't see the work (blurred, dark, only people or a signboard)
+  storage    holds water: pond, tank, farm pond, check dam wall across a stream (even dry)
+  recharge   pit, shaft or stone-filled trench sending rainwater into the ground
+  well       a well or borewell for drawing water up
+  catchment  land shaped on fields/slopes: bunds, contour trenches, gully plugs, levelling
+  other      not a water work: house, road, shed, toilet, canal, plantation on its own
+
+Label what the photo SHOWS. If you'd be guessing, use "unclear".
+Not sure between two labels? Press G in the viewer, or open 3_label_guide.txt.
+"""
 
 
 INSTRUCTIONS = """PHOTO LABELLING - labeller __X__
@@ -269,19 +300,23 @@ def main():
 
     view_order = list(np.array(ids)[rng.permutation(len(ids))])
     for who in ("A", "B"):
-        d = os.path.join(out, f"labeller_{who}")
+        d = os.path.join(out, f"RWH_photo_labelling_{who}")
         if os.path.isdir(d):
             shutil.rmtree(d)
         os.makedirs(os.path.join(d, "photos"))
         for r in smp.itertuples():
             shutil.copy2(os.path.join(cache, f"{r.collection_sno}.jpg"), os.path.join(d, "photos", f"{r.random_id}.jpg"))
-        with open(os.path.join(d, "view.html"), "w", encoding="utf-8") as fh:
+        with open(os.path.join(d, "2_viewer.html"), "w", encoding="utf-8") as fh:
             fh.write(VIEW.replace("__ORDER__", json.dumps(view_order)))
+        with open(os.path.join(d, "1_READ_ME_FIRST.txt"), "w", encoding="utf-8") as fh:
+            fh.write(README.replace("__X__", who))
+        guide = INSTRUCTIONS[INSTRUCTIONS.index("DECISION ORDER"):]
+        with open(os.path.join(d, "3_label_guide.txt"), "w", encoding="utf-8") as fh:
+            fh.write("LABEL GUIDE - only needed when you're unsure\n"
+                     "============================================\n\n" + guide)
         pd.DataFrame({"random_id": ids, "label": "", "notes": ""}).to_csv(
             os.path.join(d, f"labels_{who}.csv"), index=False)
-        with open(os.path.join(d, "INSTRUCTIONS.txt"), "w", encoding="utf-8") as fh:
-            fh.write(INSTRUCTIONS.replace("__X__", who))
-        zp = os.path.join(out, f"labeller_{who}.zip")
+        zp = os.path.join(out, f"RWH_photo_labelling_{who}.zip")
         with zipfile.ZipFile(zp, "w", zipfile.ZIP_STORED) as z:
             for base, _, files in os.walk(d):
                 for f in files:
@@ -294,7 +329,7 @@ def main():
                  f"Seed {a.seed}; {len(smp)} photos; source `data/interim/mgnrega_all.parquet`.\n"
                  f"Download failures replaced: {len(replaced)} (see download_failures_replaced.csv).\n\n"
                  "Records per group and stage:\n\n```\n" + counts.to_string() + "\n```\n\n"
-                 "Send `labeller_A.zip` and `labeller_B.zip`. **Never send this coordinator folder.**\n")
+                 "Send `RWH_photo_labelling_A.zip` and `RWH_photo_labelling_B.zip`. **Never send this coordinator folder.**\n")
     print(counts.to_string())
     print(f"\n{len(smp)} photos; {len(replaced)} download failures replaced\nwritten to {out}")
 
