@@ -38,6 +38,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 OUT = os.path.join(ROOT, "outputs", "validation")
+DEFAULT_OUT = OUT
 OUT_RERUN = os.path.join(ROOT, "outputs", "validation_rerun")
 OUT_REAUDIT = os.path.join(ROOT, "outputs", "validation_reaudit")
 AUDIT = os.path.join(ROOT, "reports", "photo_audit")
@@ -678,7 +679,9 @@ def _figures(surf, baseline, pres, pr, pc, bg_r, bg_c, results, gains, ex):
                          "figure.titleweight": "bold"})
     style = {"AHP + WLC": ("#293241", "-"), "AHP + TOPSIS": ("#293241", "--"),
              "Fuzzy-AHP + WLC": ("#E56B6F", "-"), "Fuzzy-AHP + TOPSIS": ("#E56B6F", "--")}
-    figdir = os.path.join(ROOT, "outputs", "figures")
+    # the paper's figures only come from the default run; any other run keeps its figures with its outputs
+    figdir = os.path.join(ROOT, "outputs", "figures") if OUT == DEFAULT_OUT else os.path.join(OUT, "figures")
+    os.makedirs(figdir, exist_ok=True)
     n = len(pres)
 
     fig, ax = plt.subplots(figsize=(4.2, 4.0))
