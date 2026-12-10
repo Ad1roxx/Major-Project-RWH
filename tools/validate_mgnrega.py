@@ -178,6 +178,15 @@ def no_settlement(stack, s):
 
 
 # ── main ─────────────────────────────────────────────────────────────────────
+def _read_sheet(path):
+    """A returned label sheet as strings. Excel saves plain "CSV" in the Windows code page
+    and "CSV UTF-8" with a BOM; accept both, so a labeller never has to re-save."""
+    try:
+        return pd.read_csv(path, dtype=str, encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        return pd.read_csv(path, dtype=str, encoding="cp1252")
+
+
 def _check_sheets(key_path, sheet_paths):
     """Format check only: every key ID labelled exactly once with an allowed label."""
     allowed = {"storage", "recharge", "well", "catchment", "other", "unclear"}
@@ -187,7 +196,7 @@ def _check_sheets(key_path, sheet_paths):
         if not os.path.exists(p):
             problems.append(f"{p}: missing")
             continue
-        d = pd.read_csv(p, dtype=str)
+        d = _read_sheet(p)
         name = os.path.basename(p)
         if list(d.columns[:2]) != ["random_id", "label"]:
             problems.append(f"{name}: first columns must be random_id, label")
@@ -352,8 +361,8 @@ def main():
 
         # audit verdicts
         key = pd.read_csv(key_path, dtype=str)
-        la = pd.read_csv(sheet_paths[0], dtype=str)
-        lb = pd.read_csv(sheet_paths[1], dtype=str)
+        la = _read_sheet(sheet_paths[0])
+        lb = _read_sheet(sheet_paths[1])
         lab = key.merge(la, on="random_id").merge(lb, on="random_id", suffixes=("_a", "_b"))
         lab["pa"] = lab.label_a.str.strip().str.lower().isin(POSITIVE)
         lab["pb"] = lab.label_b.str.strip().str.lower().isin(POSITIVE)
