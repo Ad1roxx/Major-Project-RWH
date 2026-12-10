@@ -131,3 +131,4 @@ the work was meant to be.
 
 | Date | Change | Reason |
 |---|---|---|
+| 2026-12-10 | Labeller A is also the coordinator who holds `key.csv` (§5.1 says the coordinator does not label). Labeller A labels from a copy of the pack outside the project folder and does not open `coordinator/` until both sheets are handed in. Labeller B is independent and never had access to the key. | Only two people were available to label. |
