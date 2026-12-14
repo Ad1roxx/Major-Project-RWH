@@ -242,7 +242,7 @@ is in [TODO.md](TODO.md).
 
 **Sprint 3 — methods and validation**
 - [x] Four algorithms: AHP/Fuzzy-AHP × WLC/TOPSIS, with a comparison panel
-- [x] Agreement test against recorded works done — AUC 0.661, a lower bound on
+- [x] Agreement test against recorded works done — AUC 0.664, a lower bound on
       agreement with recorded works, not accuracy (`data/rwh_structures.geojson`
       for verified structures still does not exist)
 

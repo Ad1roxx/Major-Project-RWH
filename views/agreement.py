@@ -22,11 +22,11 @@ lines = []
 if enrich:
     lines.append(
         "These are category codes, not verified structures: the photo audit found "
-        "about 17–50% of them show a harvesting structure. Most works sit on cropland, "
+        "about 37–73% of them show a harvesting structure. Most works sit on cropland, "
         "which the model also favours, so part of this agreement comes from land "
         "cover alone. Agreement with existing practice, not an accuracy measure.")
 lines.append("**MGNREGA water works:** Unverified: category code only. The photo audit "
-             "found most works in these categories are not structures.")
+             "found many works in these categories are not structures.")
 if confirmed:
     lines.append(f"**Photo-confirmed structures** ({n_strict} strict · "
                  f"{len(confirmed) - n_strict} lenient): strict means both labellers: "
@@ -55,7 +55,7 @@ if enrich:
     if (active["scenario"], active["algorithm"]) == (list(SCENARIOS)[0], list(ALGORITHMS)[0]) \
             and not ui.matrix_is_edited():
         st.caption(f"Computed on all {enrich['n']:,} works in the scored area; the paper's "
-                   f"1.93× uses 3,119 works thinned to one per neighbourhood.")
+                   f"1.93× uses 3,121 works thinned to one per neighbourhood.")
 
 st.page_link("views/map.py", label="See these layers on the map",
              icon=":material/map:")

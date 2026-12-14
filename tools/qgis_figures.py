@@ -1308,7 +1308,7 @@ def fig_val_map():
     _label(layout, "Baseline AHP + WLC\n\n" + "\n".join(lines) +
            f"\n\nROC AUC {r['auc']:.3f} [{r['lo']:.3f}, {r['hi']:.3f}]\n\n"
            "Works are MGNREGA category segments WC/WH, one per 3 × 3-cell "
-           "neighbourhood. The photo audit found 17–50% show a harvesting "
+           "neighbourhood. The photo audit found 37–73% show a harvesting "
            "structure, so these are works recorded under water categories, "
            "not verified structures.", 125, TOP + 46, 47, 64, size=5.8)
     _label(layout, "UTM 44N (EPSG:32644). Works: Bhuvan Bhugram accepted geotags (2026-10-04). "

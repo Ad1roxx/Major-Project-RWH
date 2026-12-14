@@ -9,6 +9,26 @@ Earlier history, reconstructed before this file existed, is in
 
 ---
 
+## 2026-12-14 — Photo re-audit results replace the lost first audit
+
+- **Re-audit:** 240 fresh photos (30 per category segment, `tools/build_reaudit.py`, seed 20261208),
+  labelled blind by two labellers under `docs/PHOTO_LABELLING_PROTOCOL_REAUDIT.md`. Run:
+  `python -P tools/validate_mgnrega.py --reaudit reports/photo_audit/reaudit`. The outputs were
+  copied into `outputs/validation/` and the three matplotlib figures into `outputs/figures/`.
+- **Agreement:** raw 52.1 % (was 75.8 %); κ 0.310 on six labels (was 0.459), 0.501 on structure or
+  not (was 0.392). Reported as it came out, without relabelling.
+- **Segments:** WC 11/30 strict (36.7 %), 18/30 lenient (60.0 %); WH 12/30 (40.0 %), 22/30 (73.3 %).
+  No segment passes the inclusion rule under the strict rule, so the presence set is still WC + WH.
+- **Presence set:** rule 9 now removes 14 audited non-structures (was 16): 3,121 works (was 3,119).
+- **AUCs:** baseline AHP + WLC 0.664 [0.653, 0.674] (was 0.661 [0.650, 0.672]); range over all 20
+  surfaces 0.631–0.718; photo-confirmed strict n = 32, AUC 0.712; lenient n = 76, 0.697; CGWB
+  0.367 (was 0.362). Gains (High 1.93×, Low 0.52×) and the CGWB class shares are unchanged.
+- **Wording:** the share of works that are harvesting structures is now "37–73 %" (was "17–50 %") in
+  `views/agreement.py`, `tools/smoke_test.py`, `tools/qgis_figures.py` and the docs that quote it.
+- **Not regenerated:** `outputs/figures/fig_val_map.png` (needs QGIS, not installed). It still shows the old 3,119
+  works, 2 fewer than the new set; rerun `tools/qgis_figures.py fig_val_map`.
+- `--no-audit` reproduces every AUC line from the tracked files.
+
 ## 2026-12-07 — tools/prep_inputs.py rebuilds the native-resolution inputs from source
 
 - **`tools/prep_inputs.py` (new):** rebuilds `data/rainfall.tif` (CHIRPS v3.0, 2014-2024, through

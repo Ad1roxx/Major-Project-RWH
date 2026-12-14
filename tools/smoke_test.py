@@ -253,13 +253,13 @@ def check_notes_follow_view(at) -> list:
 
     at.switch_page("views/agreement.py").run()
     text = captions()
-    if "uses 3,119 works" not in text:
+    if "uses 3,121 works" not in text:
         problems.append("paper sentence missing on baseline AHP + WLC")
     info = " ".join(i.value for i in at.info)
-    if "17–50%" not in info or "not an accuracy measure" not in info:
+    if "37–73%" not in info or "not an accuracy measure" not in info:
         problems.append("caveat box missing wording")
     at.sidebar.selectbox[1].select("AHP + TOPSIS").run()
-    if "uses 3,119 works" in captions():
+    if "uses 3,121 works" in captions():
         problems.append("paper sentence shown away from baseline AHP + WLC")
 
     at.switch_page("views/sites.py").run()

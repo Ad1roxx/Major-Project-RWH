@@ -18,102 +18,102 @@ parsed table: data/interim/mgnrega_all.parquet (observer names dropped)
 6. exact duplicate coordinates dropped: 8,222 remaining (21 removed)
 7. within one raster cell (same or adjacent cell) of a point already kept; earliest geotag kept: 3,135 remaining (5,087 removed)
 8. on a nodata cell of the baseline surface: 3,135 remaining (0 removed)
-9. photo-audited and NOT a harvesting structure under the protocol's strict rule (both labellers storage/recharge): 3,119 remaining (16 removed)
-financial year of work (from photo path, 1,715 of 3,119 have it): 2006-2007 to 2024-2025
-geotag year (all with a parseable time, 3,119): 2016 to 2026
-count per category segment: WC 1,976, WH 1,143
-count per stage: Phase I 2,335, Phase II 784
-count per block: Chimur 435, Nagbhir 351, Brahmapuri 342, Mul 291, Sindewahi 280, Pombhurna 221, Saoli 217, Gondpipri 204, Jivti 178, Warora 145, Bhadravati 142, Rajura 124, Chandrapur 70, Korpana 66, Ballarpur 53
+9. photo-audited and NOT a harvesting structure under the protocol's strict rule (both labellers storage/recharge): 3,121 remaining (14 removed)
+financial year of work (from photo path, 1,719 of 3,121 have it): 2006-2007 to 2024-2025
+geotag year (all with a parseable time, 3,121): 2016 to 2026
+count per category segment: WC 1,980, WH 1,141
+count per stage: Phase I 2,334, Phase II 787
+count per block: Chimur 436, Nagbhir 352, Brahmapuri 341, Mul 291, Sindewahi 281, Pombhurna 221, Saoli 218, Gondpipri 205, Jivti 177, Warora 146, Bhadravati 141, Rajura 125, Chandrapur 69, Korpana 67, Ballarpur 51
 blocks with zero retained structures: 0 of 15
 GPS accuracy as reported: median 4 m
 
 ## Step 2 — labelling agreement
 photos labelled: 240, 30 per category segment over 8 segments; labellers: 2; double-labelled overlap: all of them
-raw agreement 75.8%; Cohen's kappa (6 labels) 0.459; kappa (harvesting structure or not) 0.392
-resolution: no joint session; the protocol's fixed strict rule (positive only if both labellers said storage or recharge). Deviations logged in docs/PHOTO_LABELLING_PROTOCOL.md (labeller A's sheet re-aligned by one row on the coordinator's instruction; key opened before the final sheets)
-segment WC: harvesting structure in 5 of 30 photos (strict, 16.7%), 15 of 30 (lenient, 50.0%)
-segment WH: harvesting structure in 5 of 30 photos (strict, 16.7%), 14 of 30 (lenient, 46.7%)
+raw agreement 52.1%; Cohen's kappa (6 labels) 0.310; kappa (harvesting structure or not) 0.501
+re-audit: fresh sample built by tools/build_reaudit.py; protocol docs/PHOTO_LABELLING_PROTOCOL_REAUDIT.md; resolution by the same strict rule (positive only if both labellers said storage or recharge)
+segment WC: harvesting structure in 11 of 30 photos (strict, 36.7%), 18 of 30 (lenient, 60.0%)
+segment WH: harvesting structure in 12 of 30 photos (strict, 40.0%), 22 of 30 (lenient, 73.3%)
 so the presence set is MOSTLY NOT harvesting structures: every AUC below is diluted toward 0.5 and is a lower bound on agreement with built structures
 
 ## Step 3 — background
-10,000 cells, uniform over valid district cells (incl. Low), seed 42, none in or adjacent to a presence cell (24,550 cells excluded of 123,555)
+10,000 cells, uniform over valid district cells (incl. Low), seed 42, none in or adjacent to a presence cell (24,561 cells excluded of 123,555)
 
 ## Step 5 — metrics, all 20 surfaces
 bootstrap: 2,000 resamples (presences and background resampled separately), seed 42, percentile 95% CI; prevalence baseline for PR AUC = 0.238
 Boyce: continuous index, window 1/10 of the score range, 101 positions, expected frequency from all valid district cells. Its null spread is wide (random presences give mean 0.03, sd 0.26 over 30 seeds in this implementation), so read it with the AUC.
 variant | scenario | ROC AUC [95% CI] | PR AUC | Boyce
-AHP + WLC | Baseline (rainfall-led) | 0.661 [0.650, 0.672] | 0.360 | 0.836
-AHP + TOPSIS | Baseline (rainfall-led) | 0.629 [0.618, 0.640] | 0.331 | 0.873
-Fuzzy-AHP + WLC | Baseline (rainfall-led) | 0.663 [0.652, 0.674] | 0.362 | 0.837
-Fuzzy-AHP + TOPSIS | Baseline (rainfall-led) | 0.631 [0.620, 0.642] | 0.334 | 0.881
-AHP + WLC | Maximise recharge | 0.691 [0.680, 0.701] | 0.388 | 0.832
-AHP + TOPSIS | Maximise recharge | 0.673 [0.662, 0.684] | 0.374 | 0.910
-Fuzzy-AHP + WLC | Maximise recharge | 0.691 [0.681, 0.702] | 0.388 | 0.833
-Fuzzy-AHP + TOPSIS | Maximise recharge | 0.674 [0.663, 0.685] | 0.375 | 0.909
-AHP + WLC | Community-focused | 0.668 [0.658, 0.679] | 0.365 | 0.989
-AHP + TOPSIS | Community-focused | 0.659 [0.648, 0.670] | 0.363 | 0.971
-Fuzzy-AHP + WLC | Community-focused | 0.669 [0.659, 0.680] | 0.365 | 0.991
-Fuzzy-AHP + TOPSIS | Community-focused | 0.660 [0.649, 0.671] | 0.364 | 0.973
-AHP + WLC | Low-earthwork siting | 0.691 [0.681, 0.701] | 0.381 | 0.932
-AHP + TOPSIS | Low-earthwork siting | 0.678 [0.667, 0.688] | 0.381 | 0.956
-Fuzzy-AHP + WLC | Low-earthwork siting | 0.690 [0.680, 0.700] | 0.381 | 0.933
-Fuzzy-AHP + TOPSIS | Low-earthwork siting | 0.676 [0.665, 0.686] | 0.380 | 0.967
-AHP + WLC | Fertile farmland | 0.710 [0.700, 0.720] | 0.397 | 0.979
-AHP + TOPSIS | Fertile farmland | 0.715 [0.705, 0.725] | 0.407 | 0.945
-Fuzzy-AHP + WLC | Fertile farmland | 0.709 [0.699, 0.719] | 0.397 | 0.974
-Fuzzy-AHP + TOPSIS | Fertile farmland | 0.713 [0.703, 0.724] | 0.407 | 0.946
+AHP + WLC | Baseline (rainfall-led) | 0.664 [0.653, 0.674] | 0.364 | 0.835
+AHP + TOPSIS | Baseline (rainfall-led) | 0.631 [0.620, 0.642] | 0.336 | 0.874
+Fuzzy-AHP + WLC | Baseline (rainfall-led) | 0.666 [0.655, 0.676] | 0.367 | 0.837
+Fuzzy-AHP + TOPSIS | Baseline (rainfall-led) | 0.633 [0.622, 0.644] | 0.339 | 0.882
+AHP + WLC | Maximise recharge | 0.695 [0.684, 0.706] | 0.395 | 0.832
+AHP + TOPSIS | Maximise recharge | 0.676 [0.665, 0.686] | 0.382 | 0.909
+Fuzzy-AHP + WLC | Maximise recharge | 0.696 [0.684, 0.706] | 0.396 | 0.833
+Fuzzy-AHP + TOPSIS | Maximise recharge | 0.676 [0.666, 0.687] | 0.382 | 0.910
+AHP + WLC | Community-focused | 0.673 [0.662, 0.684] | 0.372 | 0.988
+AHP + TOPSIS | Community-focused | 0.662 [0.651, 0.674] | 0.369 | 0.968
+Fuzzy-AHP + WLC | Community-focused | 0.674 [0.664, 0.685] | 0.373 | 0.990
+Fuzzy-AHP + TOPSIS | Community-focused | 0.664 [0.653, 0.675] | 0.370 | 0.973
+AHP + WLC | Low-earthwork siting | 0.697 [0.687, 0.707] | 0.388 | 0.933
+AHP + TOPSIS | Low-earthwork siting | 0.683 [0.673, 0.694] | 0.385 | 0.955
+Fuzzy-AHP + WLC | Low-earthwork siting | 0.696 [0.686, 0.706] | 0.388 | 0.935
+Fuzzy-AHP + TOPSIS | Low-earthwork siting | 0.682 [0.672, 0.692] | 0.385 | 0.967
+AHP + WLC | Fertile farmland | 0.715 [0.704, 0.725] | 0.406 | 0.980
+AHP + TOPSIS | Fertile farmland | 0.718 [0.707, 0.728] | 0.415 | 0.946
+Fuzzy-AHP + WLC | Fertile farmland | 0.714 [0.704, 0.724] | 0.406 | 0.976
+Fuzzy-AHP + TOPSIS | Fertile farmland | 0.717 [0.706, 0.727] | 0.415 | 0.946
 
 pairwise differences, baseline scenario (Baseline (rainfall-led)): paired bootstrap on the same resamples, and DeLong
-AHP + WLC minus AHP + TOPSIS: +0.032 [+0.029, +0.034], DeLong p = 1.08e-110
-AHP + WLC minus Fuzzy-AHP + WLC: -0.002 [-0.002, -0.002], DeLong p = 2.9e-67
-AHP + WLC minus Fuzzy-AHP + TOPSIS: +0.030 [+0.027, +0.032], DeLong p = 2.89e-107
-AHP + TOPSIS minus Fuzzy-AHP + WLC: -0.034 [-0.037, -0.031], DeLong p = 1.65e-108
-AHP + TOPSIS minus Fuzzy-AHP + TOPSIS: -0.002 [-0.002, -0.002], DeLong p = 6.59e-91
-Fuzzy-AHP + WLC minus Fuzzy-AHP + TOPSIS: +0.032 [+0.029, +0.035], DeLong p = 2.08e-105
+AHP + WLC minus AHP + TOPSIS: +0.032 [+0.030, +0.035], DeLong p = 1.39e-119
+AHP + WLC minus Fuzzy-AHP + WLC: -0.002 [-0.002, -0.002], DeLong p = 3.29e-79
+AHP + WLC minus Fuzzy-AHP + TOPSIS: +0.031 [+0.028, +0.033], DeLong p = 4.45e-116
+AHP + TOPSIS minus Fuzzy-AHP + WLC: -0.035 [-0.038, -0.032], DeLong p = 7.33e-118
+AHP + TOPSIS minus Fuzzy-AHP + TOPSIS: -0.002 [-0.002, -0.002], DeLong p = 8.27e-95
+Fuzzy-AHP + WLC minus Fuzzy-AHP + TOPSIS: +0.033 [+0.030, +0.036], DeLong p = 1.02e-114
 
 gain table (baseline scenario): % of district AREA in each class vs % of presences
-AHP + WLC: High 6.4% area, 12.4% presences, ratio 1.93; Medium 52.5% area, 66.3% presences, ratio 1.26; Low 41.1% area, 21.3% presences, ratio 0.52
-AHP + TOPSIS: High 5.6% area, 10.4% presences, ratio 1.84; Medium 44.2% area, 58.4% presences, ratio 1.32; Low 50.1% area, 31.2% presences, ratio 0.62
-Fuzzy-AHP + WLC: High 6.0% area, 11.8% presences, ratio 1.95; Medium 53.0% area, 67.0% presences, ratio 1.26; Low 41.0% area, 21.2% presences, ratio 0.52
+AHP + WLC: High 6.4% area, 12.4% presences, ratio 1.93; Medium 52.5% area, 66.2% presences, ratio 1.26; Low 41.1% area, 21.3% presences, ratio 0.52
+AHP + TOPSIS: High 5.6% area, 10.4% presences, ratio 1.84; Medium 44.2% area, 58.4% presences, ratio 1.32; Low 50.1% area, 31.1% presences, ratio 0.62
+Fuzzy-AHP + WLC: High 6.0% area, 11.8% presences, ratio 1.96; Medium 53.0% area, 66.9% presences, ratio 1.26; Low 41.0% area, 21.2% presences, ratio 0.52
 Fuzzy-AHP + TOPSIS: High 4.9% area, 9.2% presences, ratio 1.87; Medium 45.1% area, 60.0% presences, ratio 1.33; Low 50.0% area, 30.8% presences, ratio 0.62
 sensitivity at the paper's High cutoff (score > 0.85, all variants): AHP + WLC 12.4%; AHP + TOPSIS 10.4%; Fuzzy-AHP + WLC 11.8%; Fuzzy-AHP + TOPSIS 9.2%
 
 ## Step 6 — robustness (baseline scenario)
-spatial thinning: one presence per 1 km x 1 km cell (seed 42): 2,563 of 3,119 survive
-  AHP + WLC: AUC 0.654 [0.641, 0.666]
-  AHP + TOPSIS: AUC 0.624 [0.611, 0.635]
-  Fuzzy-AHP + WLC: AUC 0.656 [0.643, 0.668]
-  Fuzzy-AHP + TOPSIS: AUC 0.625 [0.613, 0.637]
-settlement confound (a): distance to nearest settlement cell, median presences 6.12 km vs background 5.81 km; Mann-Whitney U = 16,195,546, p = 0.00114
+spatial thinning: one presence per 1 km x 1 km cell (seed 42): 2,566 of 3,121 survive
+  AHP + WLC: AUC 0.657 [0.645, 0.669]
+  AHP + TOPSIS: AUC 0.625 [0.613, 0.637]
+  Fuzzy-AHP + WLC: AUC 0.659 [0.647, 0.671]
+  Fuzzy-AHP + TOPSIS: AUC 0.627 [0.615, 0.639]
+settlement confound (a): distance to nearest settlement cell, median presences 6.12 km vs background 5.82 km; Mann-Whitney U = 16,168,971, p = 0.00226
 settlement confound (b): AUC with and without the settlement criterion (other five weights renormalised)
-  AHP + WLC: with 0.661 [0.650, 0.672]; without 0.657 [0.646, 0.668]
-  AHP + TOPSIS: with 0.629 [0.618, 0.640]; without 0.628 [0.617, 0.639]
-  Fuzzy-AHP + WLC: with 0.663 [0.652, 0.674]; without 0.659 [0.648, 0.670]
-  Fuzzy-AHP + TOPSIS: with 0.631 [0.620, 0.642]; without 0.630 [0.619, 0.641]
+  AHP + WLC: with 0.664 [0.653, 0.674]; without 0.660 [0.649, 0.671]
+  AHP + TOPSIS: with 0.631 [0.620, 0.642]; without 0.630 [0.619, 0.641]
+  Fuzzy-AHP + WLC: with 0.666 [0.655, 0.676]; without 0.662 [0.652, 0.673]
+  Fuzzy-AHP + TOPSIS: with 0.633 [0.622, 0.644]; without 0.632 [0.621, 0.643]
 single-criterion AUCs (each normalised criterion raster alone):
-  rainfall: 0.606 [0.595, 0.617]
-  slope: 0.578 [0.567, 0.588]
-  soil: 0.557 [0.549, 0.565]
-  land cover: 0.644 [0.637, 0.650]
-  drainage density: 0.563 [0.551, 0.575]
-  settlement proximity: 0.539 [0.527, 0.549]
-best single criterion: land cover 0.644; best combined (baseline): 0.663
-land-cover confound: 87.8% of presences vs 61.1% of background lie on cropland; AUC within cropland only:
-  AHP + WLC: 0.670 [0.658, 0.682]
-  AHP + TOPSIS: 0.670 [0.657, 0.681]
-  Fuzzy-AHP + WLC: 0.670 [0.658, 0.682]
-  Fuzzy-AHP + TOPSIS: 0.670 [0.658, 0.682]
+  rainfall: 0.607 [0.596, 0.618]
+  slope: 0.579 [0.568, 0.590]
+  soil: 0.560 [0.552, 0.567]
+  land cover: 0.646 [0.639, 0.653]
+  drainage density: 0.569 [0.558, 0.581]
+  settlement proximity: 0.540 [0.529, 0.551]
+best single criterion: land cover 0.646; best combined (baseline): 0.666
+land-cover confound: 87.9% of presences vs 60.6% of background lie on cropland; AUC within cropland only:
+  AHP + WLC: 0.672 [0.659, 0.684]
+  AHP + TOPSIS: 0.671 [0.658, 0.683]
+  Fuzzy-AHP + WLC: 0.671 [0.659, 0.684]
+  Fuzzy-AHP + TOPSIS: 0.672 [0.659, 0.684]
 photo-confirmed structures as the presence set (small n, wide intervals):
-  strict (n = 12), AHP + WLC: AUC 0.684 [0.530, 0.815]
-  lenient (n = 42), AHP + WLC: AUC 0.696 [0.614, 0.771]
-CGWB proposed artificial-recharge sites (NAQUIM 2021, Annexures VII-IX; n = 418), baseline AHP + WLC: AUC 0.362 [0.341, 0.382]
-  Check Dam (n = 112): AUC 0.364 [0.316, 0.413]
-  Percolation Tank (n = 150): AUC 0.386 [0.353, 0.421]
-  Recharge Shaft (n = 156): AUC 0.337 [0.308, 0.365]
+  strict (n = 32), AHP + WLC: AUC 0.712 [0.610, 0.810]
+  lenient (n = 76), AHP + WLC: AUC 0.697 [0.643, 0.749]
+CGWB proposed artificial-recharge sites (NAQUIM 2021, Annexures VII-IX; n = 418), baseline AHP + WLC: AUC 0.367 [0.346, 0.388]
+  Check Dam (n = 112): AUC 0.367 [0.319, 0.416]
+  Percolation Tank (n = 150): AUC 0.392 [0.359, 0.426]
+  Recharge Shaft (n = 156): AUC 0.343 [0.315, 0.371]
   share of proposed sites by class vs area: High 1.0% vs 6.4% (0.15x); Medium 28.7% vs 52.5% (0.55x); Low 70.3% vs 41.1% (1.71x)
   CGWB 'AR not feasible' blocks (Jiwati, Mul, Nagbhir, Pombhurna, Saoli, Sindewahi; Census taluka outlines): 31.2% of district area but 43.1% of the baseline High area
   baseline top-25 candidate sites inside those blocks: 13 of 25
-negative control: baseline AHP + WLC cell values permuted (seed 42): AUC 0.496
+negative control: baseline AHP + WLC cell values permuted (seed 42): AUC 0.492
 
 ## Not done, and why
 - work-status and asset-type filters as specified: the data carry neither field (Step 1, rules 4-5)

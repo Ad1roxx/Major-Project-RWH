@@ -285,7 +285,7 @@ Listed so nobody hunts for them:
 - **No machine learning.** scikit-learn is not installed; there is no model.
 - **No verified-structure inventory.** `validation.py` runs but reports
   `missing_data` until `data/rwh_structures.geojson` exists. The agreement test
-  against recorded MGNREGA works is `tools/validate_mgnrega.py` (AUC 0.661).
+  against recorded MGNREGA works is `tools/validate_mgnrega.py` (AUC 0.664).
 - **No photo-audit files.** `reports/photo_audit/` (photos, blinding key, label
   sheets) was lost in Dec 2026 and cannot be regenerated; its results are in
   `outputs/validation/VALIDATION_NUMBERS.txt`.
