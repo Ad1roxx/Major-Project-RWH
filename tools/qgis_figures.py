@@ -58,8 +58,12 @@ def _path(*p):
 
 def _load_house_font():
     """Register matplotlib's DejaVu Sans so the maps match the generated set."""
-    hits = glob.glob(_path("venv", "Lib", "site-packages", "matplotlib", "mpl-data",
-                           "fonts", "ttf", "DejaVuSans*.ttf"))
+    # The project venv may sit in the repo (venv\) or outside it (RWH_VENV, or ~\venvs\rwh,
+    # where it lives on machines that keep the repo in a synced folder).
+    venvs = [_path("venv"), os.environ.get("RWH_VENV", ""),
+             os.path.join(os.path.expanduser("~"), "venvs", "rwh")]
+    hits = [f for v in venvs if v for f in glob.glob(os.path.join(
+        v, "Lib", "site-packages", "matplotlib", "mpl-data", "fonts", "ttf", "DejaVuSans*.ttf"))]
     for f in hits:
         if "Mono" not in f and "Display" not in f:
             QFontDatabase.addApplicationFont(f)

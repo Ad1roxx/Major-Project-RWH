@@ -25,8 +25,9 @@ Earlier history, reconstructed before this file existed, is in
   0.367 (was 0.362). Gains (High 1.93×, Low 0.52×) and the CGWB class shares are unchanged.
 - **Wording:** the share of works that are harvesting structures is now "37–73 %" (was "17–50 %") in
   `views/agreement.py`, `tools/smoke_test.py`, `tools/qgis_figures.py` and the docs that quote it.
-- **Not regenerated:** `outputs/figures/fig_val_map.png` (needs QGIS, not installed). It still shows the old 3,119
-  works, 2 fewer than the new set; rerun `tools/qgis_figures.py fig_val_map`.
+- **Map (Fig. 13):** `outputs/figures/fig_val_map.png` re-rendered in QGIS 3.44.16 with the 3,121 works.
+  `tools/qgis_figures.py` now also finds matplotlib's DejaVu Sans in a venv outside the repo
+  (`RWH_VENV` or `~\venvs\rwh`).
 - `--no-audit` reproduces every AUC line from the tracked files.
 
 ## 2026-12-07 — tools/prep_inputs.py rebuilds the native-resolution inputs from source
