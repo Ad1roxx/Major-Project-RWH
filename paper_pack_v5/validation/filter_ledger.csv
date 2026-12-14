@@ -7,4 +7,4 @@ step,rule,n_remaining,n_removed
 6,exact duplicate coordinates dropped,8222,21
 7,within one raster cell (same or adjacent cell) of a point already kept; earliest geotag kept,3135,5087
 8,on a nodata cell of the baseline surface,3135,0
-9,photo-audited and NOT a harvesting structure under the protocol's strict rule (both labellers storage/recharge),3119,16
+9,photo-audited and NOT a harvesting structure under the protocol's strict rule (both labellers storage/recharge),3121,14

@@ -51,7 +51,7 @@ reaches groundwater.
   - CGWB judges recharge **not feasible** in the six north-eastern blocks
     that hold 43.1% of our High zone.
   - Its 418 proposed recharge sites score below chance on our map (AUC
-    0.362).
+    0.367).
 - **So this answer must change, and the team must choose:**
   - **(A) (recommended):** reframe the objective as surface
     rainwater-harvesting suitability. Recharge becomes one use of harvested
@@ -126,14 +126,14 @@ soil only.
 ## 4. "How do you validate the approach?"
 
 **Now answered by data** (`VALIDATION_FINDINGS.md`):
-- **Agreement:** baseline AUC 0.661 [0.650, 0.672] against 3,119 MGNREGA
+- **Agreement:** baseline AUC 0.664 [0.653, 0.674] against 3,121 MGNREGA
   water works; all 20 surfaces lie between 0.63 and 0.72.
 - **Classes:** High land holds 1.9× its share of works.
 - **Robustness:** the result holds under thinning, removing settlement, and
   restricting to cropland.
 - **Lower bound:** the figures understate agreement, because most works in
-  the water categories aren't harvesting structures (photo audit,
-  κ = 0.459).
+  the water categories aren't harvesting structures (photo re-audit:
+  37–73% are structures; κ = 0.310 on six labels, 0.501 on structure or not).
 
 Plus the existing robustness evidence that needs no ground truth:
 - three complementary sensitivity analyses;

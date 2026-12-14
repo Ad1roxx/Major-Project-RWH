@@ -42,26 +42,27 @@ the attachments win.
 ## 2. What changed since v4
 
 **New data and findings**
-1. **Validation against MGNREGA water works.** 3,119 works in the water
+1. **Validation against MGNREGA water works.** 3,121 works in the water
    category segments (WC, WH) were compared with 10,000 random district cells
    on all 20 surfaces.
-   - **Agreement:** baseline AUC 0.661 [0.650, 0.672]; the range across all
-     20 surfaces is 0.629–0.715, and every CI is above 0.5.
+   - **Agreement:** baseline AUC 0.664 [0.653, 0.674]; the range across all
+     20 surfaces is 0.631–0.718, and every CI is above 0.5.
    - **Classes:** High land holds 1.93× its area share of works, Low 0.52×.
    - **Robustness:** it holds under thinning, settlement removal and a
-     cropland-only test; the negative control gives 0.496.
+     cropland-only test; the negative control gives 0.492.
    - **Reading:** a *lower bound*, because most works in those categories
      aren't harvesting structures. This is **not** accuracy.
 
    Details in `VALIDATION_FINDINGS.md`.
 2. **Photo audit.** 240 blinded photos, two labellers.
-   - Agreement κ = 0.459.
-   - The water categories hold harvesting structures in 17% of photos
-     (strict) to 47–50% (lenient).
+   - Re-audit (Dec 2026; the first audit's key was lost): agreement 52.1%,
+     κ = 0.310 on six labels, 0.501 on structure or not.
+   - The water categories hold harvesting structures in 37–40% of photos
+     (strict) to 60–73% (lenient).
    - No category passed the inclusion rule.
-   - Declare four protocol deviations (`VALIDATION_FINDINGS.md` §2.6).
+   - One protocol deviation (`VALIDATION_FINDINGS.md` §2.6).
 3. **The validation echoes the thesis.** Weighting judgements (scenario)
-   move AUC by 0.049, aggregation by about 0.03, and weighting method by
+   move AUC by 0.051, aggregation by about 0.03, and weighting method by
    0.002. Analyst decisions matter most here too.
 4. **Land cover year found:** MODIS MCD12Q1 v6.1, **2024** product. The
    other sources are verified too (`DATA_PROVENANCE.md`).
@@ -166,9 +167,9 @@ the attachments win.
   (`CGWB_FINDINGS.md`):
   - CGWB's recharge-infeasible blocks hold 43.1% of the High zone and
     13 of the top 25 sites;
-  - its 418 proposed recharge structures score AUC 0.362 on the baseline;
+  - its 418 proposed recharge structures score AUC 0.367 on the baseline;
   - 70.3% of them fall in Low.
-  - Contrast this with the MGNREGA agreement (0.661): built works match the
+  - Contrast this with the MGNREGA agreement (0.664): built works match the
     model, aquifer-capacity siting doesn't.
 - **Table 2 sentence:** replace with the one in `TABLE2_CODING.md`. Note that
   settlement proximity appears in only 2 of 8 studies, and Alene et al. score
@@ -178,7 +179,7 @@ the attachments win.
 - **Replace** "validation has not been run" with:
   - presence-only data;
   - works sited by people, not only by suitability;
-  - category codes that are noisy (17–50% structures);
+  - category codes that are noisy (37–73% structures);
   - a moderate AUC that is a lower bound;
   - photo-audit deviations;
   - Phase I geotags were retrospective.

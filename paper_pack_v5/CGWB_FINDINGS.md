@@ -42,8 +42,8 @@ Water Board (NAQUIM). Facts and page references are in
    - **70.3%** of the sites fall in Low land, which is 41.1% of the area
      (1.71×), and only **1.0%** in High (0.15×).
    - Against random cells, our baseline scores them **below chance**: AUC
-     **0.362** [0.341, 0.382]. It's the same for each type: check dams 0.364,
-     percolation tanks 0.386, recharge shafts 0.337.
+     **0.367** [0.346, 0.388]. It's the same for each type: check dams 0.367,
+     percolation tanks 0.392, recharge shafts 0.343.
 
 ## 2. Why the two disagree
 
@@ -61,8 +61,8 @@ exactly the "did you use groundwater recharge-zone data?" question the
 reviewer asked.
 
 At the same time, the MGNREGA water works **agree** with the model (AUC
-0.661). They cluster in the north-east too: Chimur 435, Nagbhir 351 and
-Brahmapuri 342 retained works. So **where water works are actually built**
+0.664). They cluster in the north-east too: Chimur 436, Nagbhir 352 and
+Brahmapuri 341 retained works. So **where water works are actually built**
 matches the model, while **where CGWB says recharge is hydrogeologically
 useful** does not.
 
@@ -101,7 +101,7 @@ aquifer recharge.
   - the district is Safe (19.35% in 2017; 29.3% in 2023);
   - 43.1% of High lies in non-feasible blocks;
   - 70.3% of CGWB sites fall in Low;
-  - AUC 0.362.
+  - AUC 0.367.
 - **Limitations:**
   - no depth-to-water or aquifer-storage layer;
   - **the soil ordering favours permeable soils (Loam best).** That suits
