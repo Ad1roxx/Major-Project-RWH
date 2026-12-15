@@ -354,7 +354,6 @@ def fig07():
 
 # ── Figure 1: study area ────────────────────────────────────────────────────
 INPUTS = os.path.join(QGZ, "inputs")          # written by tools/prep_map_layers.py
-LCC_INDIA = QgsCoordinateReferenceSystem("EPSG:7755")   # WGS 84 / India NSF LCC
 RIVER_BLUE = "#3f6f9f"   # Fig 1 has no suitability classes, so blue is free here
 
 
@@ -459,17 +458,7 @@ def fig01():
     inp = lambda f: os.path.join(INPUTS, f)
     talukas_dir = _path("data", "raw", "talukas")
 
-    # (a) India and (b) Maharashtra locators
-    india = _vec(project, inp("india_soi.geojson"), "India (Survey of India)")
-    _style_fill(india, "#ececec", "#6e6e6e", 0.2)
-    mh_a = _vec(project, inp("maharashtra.geojson"), "Maharashtra")
-    _style_fill(mh_a, "#a9a9a9", "#4d4d4d", 0.2)
-    dist_b = _vec(project, inp("maharashtra_districts.geojson"), "Maharashtra districts")
-    _style_fill(dist_b, "#ececec", "#9a9a9a", 0.12)
-    chd_loc = _vec(project, _path("data", "boundary.geojson"), "Chandrapur (locator)")
-    _style_fill(chd_loc, "#222222", "#000000", 0.2)
-
-    # (c) the district
+    # (b) the district
     talukas = _vec(project, os.path.join(talukas_dir, "chandrapur_talukas_filled_to_boundary.geojson"),
                    "Taluka (Census 2011)")
     # Cool grey, not beige: the #E8E4DC family means Medium in Figs 7, 10, 13.
@@ -505,7 +494,7 @@ def fig01():
     boundary = _vec(project, _path("data", "boundary.geojson"), "District boundary (GADM)")
     _style_fill(boundary, "0,0,0,0", "#000000", 0.5)
 
-    # (d) the analysis grid at true cell size
+    # (a) the analysis grid at true cell size
     cells_in = _vec(project, inp("grid_window.geojson"), "Grid cell inside district")
     cells_in.setSubsetString('"inside" = 1')
     _style_fill(cells_in, "#c9c2b2", "#ffffff", 0.15)
@@ -516,40 +505,34 @@ def fig01():
     layout = QgsPrintLayout(project)
     layout.initializeDefaults()
     layout.setName("Figure 1")
-    layout.pageCollection().page(0).setPageSize(QgsLayoutSize(PAGE_W, TOP + 158))
+    MAP_H = 118
+    layout.pageCollection().page(0).setPageSize(QgsLayoutSize(PAGE_W, TOP + MAP_H + 16))
 
-    to_lcc = QgsCoordinateTransform(WGS, LCC_INDIA, project)
+    # No India or Maharashtra locator: the journal allows no map wider than the
+    # study area. The graticule on (b) places the district instead.
     to_utm = QgsCoordinateTransform(WGS, UTM, project)
-    m_a = _map_item(layout, LCC_INDIA, [chd_loc, mh_a, india], 9, TOP, 50, 46,
-                    to_lcc.transformBoundingBox(india.extent()).buffered(90000))
-    m_b = _map_item(layout, UTM, [chd_loc, dist_b], 9, TOP + 49, 50, 34,
-                    to_utm.transformBoundingBox(mh_a.extent()).buffered(15000))
     cext = to_utm.transformBoundingBox(boundary.extent()).buffered(3000)
-    m_c = _map_item(layout, UTM, [names, hq, boundary, rivers, talukas], 67, TOP, 103, 130, cext)
-    gext = to_utm.transformBoundingBox(cells_in.extent()).buffered(250)
+    m_c = _map_item(layout, UTM, [names, hq, boundary, rivers, talukas], 67, TOP, 103, MAP_H, cext)
+    gext = to_utm.transformBoundingBox(cells_in.extent())
     gext.combineExtentWith(to_utm.transformBoundingBox(cells_out.extent()))
-    m_d = _map_item(layout, UTM, [boundary, cells_in, cells_out], 9, TOP + 86, 50, 44, gext)
-    # Letters run down the left column, then the large district map: (a) India,
-    # (b) Maharashtra, (c) the grid window, (d) the district.
-    for m, mark in ((m_a, "(a)"), (m_b, "(b)"), (m_d, "(c)"), (m_c, "(d)")):
+    gext = gext.buffered(250)
+    m_d = _map_item(layout, UTM, [boundary, cells_in, cells_out], 9, TOP, 50, 55, gext)
+    for m, mark in ((m_d, "(a)"), (m_c, "(b)")):
         m.setId(mark)
-    _overview(m_a, m_b)
     _overview(m_c, m_d)
     _graticule(m_c, 0.5)
 
     # Panel letters on a white tab, so they never sit on data.
-    for x, y, t in ((9.4, TOP + 0.4, "(a)"), (9.4, TOP + 49.4, "(b)"),
-                    (67.4, TOP + 0.4, "(d)"), (9.4, TOP + 86.4, "(c)")):
+    for x, y, t in ((9.4, TOP + 0.4, "(a)"), (67.4, TOP + 0.4, "(b)")):
         tab = _label(layout, t, x, y, 6.2, 4.6, size=7.2, bold=True)
         tab.setBackgroundEnabled(True)
         tab.setBackgroundColor(QColor("#ffffff"))
         tab.setMarginX(0.8)
-    _label(layout, "Chandrapur", 41, TOP + 68, 18, 4, size=5.8, bold=True)
     _north_arrow(layout, 79, TOP + 1.2)
-    _scalebar(layout, m_c, 10, 2, 136, TOP + 120)
-    _scalebar(layout, m_d, 1, 2, 9.5, TOP + 131)
+    _scalebar(layout, m_c, 10, 2, 136, TOP + MAP_H - 10)
+    _scalebar(layout, m_d, 1, 2, 9.5, TOP + 56)
     _label(layout, "1 cell ≈ 0.30 km E–W\n× 0.31 km N–S\n123,555 cells in the district",
-           35.5, TOP + 131.2, 26, 9, size=4.9)
+           9, TOP + 64.5, 50, 9, size=4.9)
 
     legend = QgsLayoutItemLegend(layout)
     legend.setTitle("")
@@ -568,20 +551,18 @@ def fig01():
     legend.setSymbolWidth(4.2)
     legend.setSymbolHeight(2.4)
     legend.setBackgroundEnabled(False)
-    # One row under the district map: inside it the legend crowded the NW
-    # boundary, and no corner of the frame is free of district.
-    legend.setColumnCount(4)
-    legend.setSplitLayer(False)
-    legend.attemptMove(QgsLayoutPoint(67, TOP + 136.5))
+    # In the left column under (a), level with the foot of (b): inside the
+    # district frame no corner is free.
+    legend.setColumnCount(1)
+    legend.attemptMove(QgsLayoutPoint(8, TOP + MAP_H - 22))
     layout.addLayoutItem(legend)
     legend.updateLegend()
     legend.adjustBoxSize()
 
-    _label(layout, "Projections: (a) WGS 84 / India NSF LCC; (b)–(d) UTM 44N (EPSG:32644). "
-                   "India outline: Survey of India, via DataMeet (CC BY-SA 2.5). Maharashtra and "
-                   "district: GADM 4.1. Talukas and their headquarters: Census of India 2011, via "
-                   "datta07/INDIAN-SHAPEFILES. Rivers: HydroRIVERS; names © OpenStreetMap "
-                   "contributors.", 9, TOP + 146, 162, 8, size=5.0)
+    _label(layout, "Projection: UTM 44N (EPSG:32644). District: GADM 4.1. Talukas and their "
+                   "headquarters: Census of India 2011, via datta07/INDIAN-SHAPEFILES. Rivers: "
+                   "HydroRIVERS; names ©\u00a0OpenStreetMap contributors.",
+           9, TOP + MAP_H + 7, 162, 8, size=5.0)
 
     png = os.path.join(OUT, "fig01.png")
     _export_checked(layout, png, [(m_c, talukas, "taluka"), (m_c, names, "river")])
