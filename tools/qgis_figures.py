@@ -451,6 +451,7 @@ def _labels(lyr, field, size, colour="#222222", italic=False, placement=None, pr
 
 
 def fig01():
+    TOP = 2.0       # mm top margin; no title in the image
     _load_house_font()
     project = QgsProject.instance()
     project.clear()
@@ -516,8 +517,6 @@ def fig01():
     layout.initializeDefaults()
     layout.setName("Figure 1")
     layout.pageCollection().page(0).setPageSize(QgsLayoutSize(PAGE_W, TOP + 158))
-    _label(layout, "Chandrapur district, eastern Maharashtra: 15 talukas, analysed on a "
-                   "450-row × 422-column grid of ≈0.3 km cells", 9, 1.5, 162, 8, size=8.2, bold=True)
 
     to_lcc = QgsCoordinateTransform(WGS, LCC_INDIA, project)
     to_utm = QgsCoordinateTransform(WGS, UTM, project)

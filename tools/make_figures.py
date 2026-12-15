@@ -2224,7 +2224,7 @@ def fig_12(ctx):
         ("Aggregation\nWLC → TOPSIS", agg_h, agg_l, MEANING["method"], False, 3, False),
         ("Weighting judgements\nrange across 5 scenarios",
          scen_h, scen_l, MEANING["scenario"], False, 2, True),
-        ("Soil legend corrected\n(data error, not a choice)",
+        ("Soil-code verification\n(assumed vs metadata)",
          base["High"] - soil["High"], base["Low"] - soil["Low"], MEANING["soil"], True, 2, False),
         ("Rainfall scoring\npercentile → fixed bands",
          rain["High"] - base["High"], rain["Low"] - base["Low"], MEANING["rainfall"], False, 2, False),
@@ -2276,12 +2276,11 @@ def fig_12(ctx):
 
     # Right-aligned against the axis, at the vertical centre of each group.
     # Left-aligned mid-panel they sat on the soil bar's value label.
-    axes[0].annotate("the algorithm choices the\ncomparative literature argues about",
+    axes[0].annotate("algorithm choices",
                      xy=(0.98, 0.21), xycoords="axes fraction", fontsize=8,
                      color="0.30", va="center", ha="right")
-    # "upstream", not "what the analyst decides" - the soil bar in this same
-    # group is labelled "data error, not a choice", which the old wording
-    # contradicted.
+    # "upstream", not "what the analyst decides": the soil bar in this group
+    # is a corrected class coding, not a choice.
     # On the soil row, whose label ends near 19 pp: at 0.62 it sat on the
     # weighting-judgements row and nearly touched "range 16.23 pp".
     axes[0].annotate("upstream: data, scoring,\njudgements, cutoffs",
@@ -2290,26 +2289,17 @@ def fig_12(ctx):
 
     # Named on the figure, not left to the caption: this is the bar a reader
     # will carry away, and Fig. 21 reinterprets it.
-    axes[1].annotate("cutoff effect — see Fig. A8", xy=(abs(agg_l), 2),
+    axes[1].annotate("cutoff effect, see Fig. A.8", xy=(abs(agg_l), 2),
                      textcoords="offset points", xytext=(64, 0), va="center",
                      fontsize=7.5, color="0.30", style="italic", zorder=4)
 
     _panel_letters(axes, offset=(-0.02, 1.04))
-    # The ORDER of the drivers is identical in both panels — rainfall, soil,
-    # aggregation, weighting, interaction. Only the aggregation magnitude
-    # changes (0.96 pp on High against 9.03 pp on Low). The previous title
-    # claimed the ranking changed between classes, which it does not.
-    # The old title said "of the algorithm choices only aggregation matters,
-    # and only for Low". Fig. 21 shows that Low effect is substantially a
-    # cutoff effect rather than an aggregation effect in any ranking sense, so
-    # the title would have been contradicted by the paper's own next figure.
-    # The cross-reference lives in the caption; a figure number in a title
-    # does not survive renumbering.
-    fig.suptitle("Analyst decisions dominate — and the one large algorithm "
-                 "effect is itself a cutoff effect", y=1.00)
     fig.tight_layout()
-    _save(fig, 12, f"effect magnitudes, High and Low "
-                   f"(aggregation {_mn(agg_h, '+.2f')} / {_mn(agg_l, '+.2f')} pp)")
+    # Wider margin than the house 0.03 in: the cutoff row's label reached the
+    # left edge of the image.
+    with plt.rc_context({"savefig.pad_inches": 0.15}):
+        _save(fig, 12, f"effect magnitudes, High and Low "
+                       f"(aggregation {_mn(agg_h, '+.2f')} / {_mn(agg_l, '+.2f')} pp)")
 
     bands = ", ".join(f"≤{b:.0f}→{s:.2f}" for b, s in RAINFALL_FIXED_BANDS[:-1])
     return {
